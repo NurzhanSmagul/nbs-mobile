@@ -6,6 +6,8 @@ WORKDIR /app
 COPY mobile/requirements.txt /app/mobile/requirements.txt
 RUN pip install --no-cache-dir -r mobile/requirements.txt && python -m playwright install --with-deps chromium
 COPY . /app
+# FFmpeg с ограничением потоков (иначе на хостинге он берёт все ядра физической машины и съедает память)
+RUN sed -i 's/\r$//' mobile/ffmpeg && install -m 755 mobile/ffmpeg /usr/local/bin/ffmpeg && ffmpeg -version | head -1
 # большие папки лежат в репозитории архивами (сайт GitHub принимает до 100 файлов за раз и рассыпает папки) — распаковываем при сборке
 RUN set -e; \
     for z in games3d.zip toon_previews.zip lib3d_previews.zip; do \
