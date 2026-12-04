@@ -1,0 +1,6 @@
+flask>=3.0
+waitress>=3.0
+numpy
+pillow
+opencv-python-headless
+playwright

@@ -1,0 +1,4 @@
+Шрифты с казахскими буквами (Ә Ғ Қ Ң Ө Ұ Ү Һ І):
+Inter (SIL OFL 1.1), Lora (SIL OFL 1.1), Carlito (SIL OFL 1.1),
+DejaVu Sans (Bitstream Vera licence, свободная), Liberation Sans (SIL OFL 1.1).
+Свободно используются в программе и в готовых видео.

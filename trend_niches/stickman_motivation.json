@@ -1,0 +1,2511 @@
+{
+ "id": "stickman_motivation",
+ "name": "Стикмен-притчи: мотивация без слов",
+ "name_en": "Stickman Motivation Parables",
+ "added": "2026-12-03",
+ "engine": "stick_parable",
+ "about": "Вертикальные ролики на 25–35 секунд без голоса. Белый светящийся стикмен на тёмном фоне проживает короткую притчу: гонку, стену, весы, цепи. Абстрактные понятия ходят как отдельные человечки с подписями (EGO, TALENT, DISCIPLINE), толпа насмехается красными словами, на повороте сюжета падает дроп музыки, в конце — победа и золотой свет. Слов почти нет, поэтому ролик понятен в любой стране и хорошо заходит в Shorts, Reels и TikTok.",
+ "refs": [
+  {
+   "title": "He Came Back Different",
+   "dur": "0:34",
+   "img": "stickman_motivation/ref1.jpg",
+   "story": "Метка «CONSISTENCY.». Ночной марафон: EGO бежит рядом с TALENT, DISCIPLINE и OBSESSION, табло «RACE TIME 2:13:58». На отметке 32 KM EGO ломается и падает. Пьедестал: 1 — OBSESSION, 2 — DISCIPLINE, 3 — TALENT, EGO смотрит из толпы. Дроп: EGO бежит один под дождём, осенью, по снегу, на закате и ночью. Повторный забег: обгоняет всех и финиширует первым, 2:49:30."
+  },
+  {
+   "title": "Trust The Timing of Your Life",
+   "dur": "0:30",
+   "img": "stickman_motivation/ref2.jpg",
+   "story": "Три мини-притчи подряд. «TRUST THE TIMING OF YOUR LIFE»: героя не берут в грузовик, грузовик уезжает и сгорает. «PROVE THEM WRONG»: толпа кричит «LOL», «YOU CAN'T», «JUST QUIT», «IT'S OVER» и кидает копья в стену, герой лезет по копьям наверх и ставит красный флаг, а снизу уже «LUCKY.», «HE CHEATED», «I COULD DO THAT TOO.». «WORDS / ACTIONS»: серый человек наваливает камни на весы, белый кладёт один золотой самородок, и весы перевешивают."
+  }
+ ],
+ "formula": [
+  [
+   "0–3 с",
+   "Хук",
+   "Метка темы сверху (CONSISTENCY.) и сразу действие. Никаких заставок: зритель с первого кадра видит героя и конфликт."
+  ],
+  [
+   "3–11 с",
+   "Боль",
+   "Герой проигрывает или падает. Толпа смеётся красными словами, соперники забирают медали. Музыка тихая: сердцебиение, ветер."
+  ],
+  [
+   "11–12,5 с",
+   "Тишина",
+   "Герой один в темноте. Пауза перед дропом, нарастающий шум."
+  ],
+  [
+   "12,5–21 с",
+   "Дроп и работа",
+   "Бьёт бит. Быстрый монтаж: смена сезонов, счётчик дней, кирпичи, удары. Герой не сдаётся."
+  ],
+  [
+   "21–30 с",
+   "Расплата",
+   "Победа: флаг, финиш, золото, вид с вершины. Те же люди внизу говорят «LUCKY.». Последний кадр держится 2 секунды и закольцовывает ролик."
+  ]
+ ],
+ "style": {
+  "palette": [
+   [
+    "Фон",
+    "#0B0907"
+   ],
+   [
+    "Горизонт",
+    "#2A1F15"
+   ],
+   [
+    "Герой",
+    "#F2ECE0"
+   ],
+   [
+    "Толпа",
+    "#8C8379"
+   ],
+   [
+    "Золото",
+    "#C9A36A"
+   ],
+   [
+    "Насмешка",
+    "#D8322B"
+   ]
+  ],
+  "notes": [
+   "Формат 9:16, 1080×1920, 60 кадров/с, 25–35 секунд.",
+   "Герой всегда белый со свечением, все остальные серые и тусклее. Подписи над головами мелкими заглавными с разрядкой.",
+   "Метка темы — мелко вверху по центру, заглавными с разрядкой, с точкой в конце.",
+   "Насмешки толпы — короткие слова, последнее слово красное, появляются по буквам.",
+   "Мокрая земля с отражением, луна, тёплый туман у горизонта. Золото только для победы, медалей и табло."
+  ]
+ },
+ "music": "Phonk или тёмный кинематографичный трек. До поворота — сердцебиение и пэд, на повороте — дроп (808, ковбелл, хэты). Удары, падения и треск совпадают с долями бита.",
+ "why": [
+  "Без голоса и почти без текста — один ролик работает на весь мир.",
+  "Метафора узнаётся за секунду, и в комментариях пишут «это я».",
+  "Короткий цикл: зритель пересматривает ради дропа, ролик закольцован.",
+  "Серийность: одна визуальная система, бесконечно новых притч."
+ ],
+ "hashtags": "#motivation #discipline #mindset #selfimprovement #stickman #consistency #shorts",
+ "templates": {
+  "tower": "Башня: кладёт кирпич каждый день",
+  "race": "Забег: падение, тренировки, реванш",
+  "wall": "Стена: насмешки, подъём, флаг",
+  "scales": "Весы: серые камни против золота",
+  "chains": "Цепи: тянут назад, рвутся на дропе",
+  "paths": "Две дороги: лёгкая и трудная",
+  "hits": "Удары: камень, счётчик, трещины",
+  "seed": "Росток: годы ничего, потом дерево",
+  "shadow": "Тень: огромный страх оказывается мелким",
+  "crowd": "Яма: серые тянут вниз",
+  "clock": "Песочные часы: время уходит, рывок",
+  "light": "Свет: искра в темноте зажигает других"
+ },
+ "scripts": [
+  {
+   "n": 1,
+   "cat": "Постоянство",
+   "label": "ONE BRICK A DAY.",
+   "title": "Nobody Watched Him Build",
+   "hook": "Пустая ночная площадка. Герой кладёт на землю первый кирпич, табло «DAY 1».",
+   "pain": "Серые прохожие останавливаются и смеются: «LOL.», «ONE BRICK?», «WASTE OF TIME». Через минуту уходят. Дождь, «DAY 183», стена ему по колено, он садится рядом.",
+   "drop": "Встаёт под первый удар бита. Сезоны мелькают, кирпичи ложатся один за другим, табло летит к «DAY 1000».",
+   "win": "Камера уходит вверх: башня выше облаков, герой сидит на краю под луной. Снизу тихо: «OVERNIGHT SUCCESS?».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "DAY",
+     1,
+     1000
+    ],
+    "words": [
+     "LOL.",
+     "ONE BRICK?",
+     "WASTE OF TIME",
+     "JUST QUIT"
+    ],
+    "after": [
+     "OVERNIGHT SUCCESS?"
+    ],
+    "end": "NOBODY WATCHED HIM BUILD."
+   }
+  },
+  {
+   "n": 2,
+   "cat": "Постоянство",
+   "label": "WATER BEATS STONE.",
+   "title": "The Rock Called Impossible",
+   "hook": "Огромная серая скала с надписью «IMPOSSIBLE». Герой бьёт по ней маленьким молотком.",
+   "pain": "Ни царапины. Толпа: «IT WON'T BREAK», «POINTLESS», «GIVE UP». Счётчик «HITS» растёт, а скала стоит. Дождь, он опускает молоток.",
+   "drop": "Удар под бит — появляется первая золотая трещина. Каждый следующий удар ветвит трещины.",
+   "win": "Скала рассыпается в пыль, за ней рассвет. Герой проходит сквозь пролом.",
+   "render": {
+    "tpl": "hits",
+    "obj": "IMPOSSIBLE",
+    "counter": [
+     "HITS",
+     1,
+     10000
+    ],
+    "tool": "hammer",
+    "words": [
+     "IT WON'T BREAK",
+     "POINTLESS",
+     "GIVE UP"
+    ],
+    "end": "CONSISTENCY > INTENSITY."
+   }
+  },
+  {
+   "n": 3,
+   "cat": "Постоянство",
+   "label": "MOTIVATION FADES.",
+   "title": "The Sprinter Never Finished",
+   "hook": "Старт марафона. MOTIVATION срывается спринтом, герой с подписью DISCIPLINE бежит ровно.",
+   "pain": "MOTIVATION далеко впереди, толпа кричит герою: «TOO SLOW», «BORING», «LOSER».",
+   "drop": "На 10-м километре MOTIVATION садится на обочину без сил. Герой проходит мимо тем же темпом.",
+   "win": "Финиш 42 км: первым и единственным прибегает DISCIPLINE.",
+   "render": {
+    "tpl": "race",
+    "mode": "tortoise",
+    "hero": "DISCIPLINE",
+    "rivals": [
+     "MOTIVATION"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42
+    ],
+    "words": [
+     "TOO SLOW",
+     "BORING",
+     "LOSER"
+    ],
+    "end": "MOTIVATION STARTS. DISCIPLINE FINISHES."
+   }
+  },
+  {
+   "n": 4,
+   "cat": "Постоянство",
+   "label": "THE BAMBOO.",
+   "title": "4 Years of Nothing",
+   "hook": "Герой сажает одно семечко и поливает. Табло «YEAR 1».",
+   "pain": "У соседей уже цветы, у него голая земля. Соседи смеются: «NOTHING GROWS», «WASTE OF TIME». Зима, «YEAR 4», он всё равно поливает.",
+   "drop": "Под бит из земли выстреливает побег и растёт в небо.",
+   "win": "Огромное золотое дерево, цветы соседей завяли. Снизу: «HOW?!».",
+   "render": {
+    "tpl": "seed",
+    "seed": "SEED",
+    "quick": "QUICK WINS",
+    "counter": [
+     "YEAR",
+     1,
+     5
+    ],
+    "words": [
+     "NOTHING GROWS",
+     "WASTE OF TIME",
+     "GIVE UP"
+    ],
+    "after": [
+     "HOW?!"
+    ],
+    "end": "ROOTS FIRST. THEN HEIGHT."
+   }
+  },
+  {
+   "n": 5,
+   "cat": "Постоянство",
+   "label": "NO ELEVATOR.",
+   "title": "The Stairs Nobody Takes",
+   "hook": "Развилка: широкая ровная дорога «SHORTCUT» и бесконечная лестница «STAIRS».",
+   "pain": "Толпа уходит по короткому пути и смеётся над героем на ступенях: «TOO SLOW», «TAKE THE SHORTCUT».",
+   "drop": "Короткий путь обрывается в туман, толпа исчезает. Герой поднимается под бит.",
+   "win": "Склейка: рассвет над облаками. Герой поднимается на последнюю ступень и вскидывает руки — наверху только он.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "SHORTCUT",
+    "sign_r": "STAIRS",
+    "words": [
+     "TOO SLOW",
+     "TAKE THE SHORTCUT"
+    ],
+    "end": "THERE IS NO ELEVATOR TO SUCCESS."
+   }
+  },
+  {
+   "n": 6,
+   "cat": "Постоянство",
+   "label": "EVERY DAY COUNTS.",
+   "title": "Small Daily Beats Big Once",
+   "hook": "Весы. Серый человек бросает на левую чашу огромный валун «ONE BIG DAY».",
+   "pain": "Герой кладёт на правую чашу одну золотую песчинку. Смех: «THAT'S NOTHING», «TOO SMALL».",
+   "drop": "Под бит он кладёт песчинку каждый день, счётчик дней летит.",
+   "win": "Золото перевешивает, валун скатывается с чаши.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "ONCE",
+    "side_r": "DAILY",
+    "stones": [
+     "ONE BIG DAY"
+    ],
+    "gold": "EVERY DAY",
+    "words": [
+     "THAT'S NOTHING",
+     "TOO SMALL"
+    ],
+    "end": "SMALL. DAILY. FOREVER."
+   }
+  },
+  {
+   "n": 7,
+   "cat": "Постоянство",
+   "label": "1% BETTER.",
+   "title": "The Math of Getting Better",
+   "hook": "Герой кладёт первый кирпич. Табло «LEVEL 1.00».",
+   "pain": "Прохожие: «1%?», «NO ONE NOTICES». Месяцы идут, а башня всё ещё низкая.",
+   "drop": "Дроп: сложный процент. Кирпичи ложатся всё быстрее, табло разгоняется.",
+   "win": "Табло «LEVEL 37.78» — это 1.01 в 365-й степени. Снизу: «WHEN DID HE GET SO GOOD?».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "LEVEL",
+     1.0,
+     37.78,
+     "f2"
+    ],
+    "words": [
+     "1%?",
+     "NO ONE NOTICES",
+     "SAME AS YESTERDAY"
+    ],
+    "after": [
+     "WHEN DID HE GET SO GOOD?"
+    ],
+    "end": "1.01 ^ 365 = 37.78"
+   }
+  },
+  {
+   "n": 8,
+   "cat": "Постоянство",
+   "label": "OUTWORK TALENT.",
+   "title": "Talent Left Him Behind",
+   "hook": "Ночной забег: герой YOU рядом с TALENT, LUCK и MONEY.",
+   "pain": "На 30-м километре герой падает. TALENT, LUCK и MONEY стоят на пьедестале. Толпа: «NOT GIFTED», «NO CHANCE».",
+   "drop": "Бит: он бежит один под дождём, по листьям, по снегу, на закате.",
+   "win": "Реванш: обгоняет всех троих и финиширует первым.",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "YOU",
+    "rivals": [
+     "TALENT",
+     "LUCK",
+     "MONEY"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     30
+    ],
+    "words": [
+     "NOT GIFTED",
+     "NO CHANCE"
+    ],
+    "end": "HARD WORK BEATS TALENT."
+   }
+  },
+  {
+   "n": 9,
+   "cat": "Постоянство",
+   "label": "SLOW IS STILL FORWARD.",
+   "title": "One Step a Day",
+   "hook": "Стена до неба с надписью «THE MOUNTAIN». Герой ставит руку на первый выступ.",
+   "pain": "Он срывается, падает. Толпа: «TOO SLOW», «YOU'LL NEVER MAKE IT».",
+   "drop": "Бит: медленно, но без остановки, выступ за выступом.",
+   "win": "Он подтягивается на край и втыкает красный флаг. Камера отъезжает: внизу крошечная толпа бормочет «LUCKY.».",
+   "render": {
+    "tpl": "wall",
+    "obj": "THE MOUNTAIN",
+    "words": [
+     "TOO SLOW",
+     "YOU'LL NEVER MAKE IT"
+    ],
+    "after": [
+     "LUCKY."
+    ],
+    "end": "SLOW IS STILL FORWARD."
+   }
+  },
+  {
+   "n": 10,
+   "cat": "Постоянство",
+   "label": "THE LAST SWING.",
+   "title": "999 Swings Did Nothing",
+   "hook": "Герой с киркой перед глыбой «GOAL». Счётчик «SWINGS 1».",
+   "pain": "999 ударов, ни трещины. Толпа: «STOP», «IT'S NOT WORKING».",
+   "drop": "Тысячный удар под бит: глыба трескается золотом.",
+   "win": "Глыба разлетается на куски, пыль оседает, за ней тёплый рассвет. Герой проходит сквозь пролом и поднимает руки.",
+   "render": {
+    "tpl": "hits",
+    "obj": "GOAL",
+    "counter": [
+     "SWINGS",
+     1,
+     1000
+    ],
+    "tool": "pickaxe",
+    "words": [
+     "STOP",
+     "IT'S NOT WORKING"
+    ],
+    "end": "IT WASN'T THE LAST SWING. IT WAS ALL OF THEM."
+   }
+  },
+  {
+   "n": 11,
+   "cat": "Эго",
+   "label": "CHECK YOUR EGO.",
+   "title": "Ego Ran First",
+   "hook": "Старт. Герой с подписью EGO обгоняет HUMILITY, PATIENCE и WORK и машет толпе.",
+   "pain": "На 25-м километре EGO падает. Пьедестал: WORK, PATIENCE, HUMILITY. Толпа: «TOO PROUD», «HE'S DONE».",
+   "drop": "Бит: подпись над героем меняется на HUMBLE, он молча тренируется в любую погоду.",
+   "win": "Реванш ночью: HUMBLE обходит WORK, PATIENCE и HUMILITY на последнем километре и первым рвёт ленту финиша.",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "EGO",
+    "hero_after": "HUMBLE",
+    "rivals": [
+     "WORK",
+     "PATIENCE",
+     "HUMILITY"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     25
+    ],
+    "words": [
+     "TOO PROUD",
+     "HE'S DONE"
+    ],
+    "end": "LEAVE YOUR EGO AT THE START."
+   }
+  },
+  {
+   "n": 12,
+   "cat": "Эго",
+   "label": "THE BACKPACK.",
+   "title": "Too Heavy to Climb",
+   "hook": "Герой идёт к сияющей вершине. За ним на цепях тянутся камни: PRIDE, ANGER, PAST, ENVY.",
+   "pain": "Цепи не пускают, он падает на колени. Голоса: «YOU CAN'T LET GO», «CARRY IT».",
+   "drop": "Удар бита — первая цепь лопается со снопом золотых искр. На каждые две доли рвётся следующая: PRIDE, ANGER, PAST, ENVY.",
+   "win": "Без груза он бежит к свету на горе. Финал: вершина над облаками на рассвете, руки вверх.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PRIDE",
+     "ANGER",
+     "PAST",
+     "ENVY"
+    ],
+    "goal": "THE TOP",
+    "words": [
+     "YOU CAN'T LET GO",
+     "CARRY IT"
+    ],
+    "end": "DROP WHAT SLOWS YOU DOWN."
+   }
+  },
+  {
+   "n": 13,
+   "cat": "Эго",
+   "label": "NEVER SATISFIED.",
+   "title": "He Thought He Made It",
+   "hook": "Развилка на первой вершине: удобная тропа «THE THRONE» и крутой подъём «NEXT PEAK».",
+   "pain": "Толпа садится на трон и зовёт: «YOU MADE IT», «RELAX». Герой лезет дальше.",
+   "drop": "Тропа с троном проваливается в туман. Бит, герой поднимается.",
+   "win": "Склейка: он стоит на следующей вершине, выше облаков, солнце встаёт за спиной.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "THE THRONE",
+    "sign_r": "NEXT PEAK",
+    "words": [
+     "YOU MADE IT",
+     "RELAX"
+    ],
+    "end": "THE PEAK IS NOT THE END."
+   }
+  },
+  {
+   "n": 14,
+   "cat": "Эго",
+   "label": "YOUR BIGGEST ENEMY.",
+   "title": "The Enemy in the Mirror",
+   "hook": "На стене огромная тень с подписью «LAZY YOU».",
+   "pain": "Тень шепчет: «STAY IN BED», «TOMORROW». Герой пятится.",
+   "drop": "Бит: он делает шаг навстречу, и тень с каждым шагом уменьшается.",
+   "win": "Остаётся крошечная серая фигурка «JUST A HABIT». Он перешагивает её и идёт к свету.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "LAZY YOU",
+    "reveal": "JUST A HABIT",
+    "words": [
+     "STAY IN BED",
+     "TOMORROW"
+    ],
+    "end": "BEAT YESTERDAY'S YOU."
+   }
+  },
+  {
+   "n": 15,
+   "cat": "Эго",
+   "label": "LISTEN MORE.",
+   "title": "Two Ears, One Mouth",
+   "hook": "Весы «TALK / LISTEN». Серый болтун швыряет на левую чашу камни «ME», «I KNOW», «LISTEN TO ME».",
+   "pain": "Герой кладёт на правую чашу один золотой самородок «LISTEN». Болтун смеётся: «QUIET GUY», «BORING».",
+   "drop": "Бит: он слушает каждый день, золота становится больше.",
+   "win": "Чаша LISTEN опускается, камни болтуна сыплются на землю. Болтун садится, герой спокойно поднимает руки.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "TALK",
+    "side_r": "LISTEN",
+    "stones": [
+     "ME",
+     "I KNOW",
+     "LISTEN TO ME"
+    ],
+    "gold": "LISTEN",
+    "words": [
+     "QUIET GUY",
+     "BORING"
+    ],
+    "end": "TWO EARS. ONE MOUTH."
+   }
+  },
+  {
+   "n": 16,
+   "cat": "Эго",
+   "label": "SAY SORRY.",
+   "title": "Strong Enough to Apologize",
+   "hook": "Полная темнота после ссоры. Серые силуэты бродят порознь.",
+   "pain": "Герой пробует зажечь огонёк, искры гаснут. Голос эго: «THEY STARTED IT», «DON'T BE WEAK».",
+   "drop": "Удар бита — в его руке вспыхивает пламя «SORRY», свет разливается по темноте.",
+   "win": "Остальные подходят и зажигают свои огни от его огня. Становится светло.",
+   "render": {
+    "tpl": "light",
+    "flame": "SORRY",
+    "words": [
+     "THEY STARTED IT",
+     "DON'T BE WEAK"
+    ],
+    "end": "EGO KEEPS YOU ALONE."
+   }
+  },
+  {
+   "n": 17,
+   "cat": "Эго",
+   "label": "PAST WINS.",
+   "title": "Trophies Don't Run",
+   "hook": "Огромные песочные часы. Герой сидит у подножия, любуется старой медалью «YESTERDAY».",
+   "pain": "Песок сыплется, счётчик «DAYS WASTED» растёт. Внутренний голос: «YOU ALREADY WON», «RELAX, CHAMP».",
+   "drop": "Последние песчинки. Он бросает медаль, переворачивает часы.",
+   "win": "Он бежит сквозь сезоны, табло считает дни заново. Финал: вершина на рассвете, табло «DAY 365».",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "DAYS WASTED",
+     1,
+     400
+    ],
+    "words": [
+     "YOU ALREADY WON",
+     "RELAX, CHAMP"
+    ],
+    "reset": "DAY 1",
+    "end": "YESTERDAY'S MEDAL WON'T RUN TODAY'S RACE."
+   }
+  },
+  {
+   "n": 18,
+   "cat": "Эго",
+   "label": "SEND THE LADDER DOWN.",
+   "title": "He Remembered the Bottom",
+   "hook": "Стена «SUCCESS». Герой карабкается, внизу серые смеются.",
+   "pain": "Срывается дважды. Толпа: «KNOW YOUR PLACE», «GIVE UP».",
+   "drop": "Бит: он лезет без остановок, на стене загораются золотые зацепки там, где он хватался.",
+   "win": "Ставит флаг, а потом опускается на колено и протягивает руку тому, кто лезет следом.",
+   "render": {
+    "tpl": "wall",
+    "obj": "SUCCESS",
+    "reach": true,
+    "words": [
+     "KNOW YOUR PLACE",
+     "GIVE UP"
+    ],
+    "end": "MADE IT? LIFT SOMEONE."
+   }
+  },
+  {
+   "n": 19,
+   "cat": "Эго",
+   "label": "THE LOUDEST LOSE FIRST.",
+   "title": "He Bragged at the Start",
+   "hook": "Старт. Серый с подписью SHOW-OFF срывается и позирует, герой QUIET WORK бежит ровно.",
+   "pain": "Толпа кричит: «HE'S THE FAVORITE», «YOU? NO WAY».",
+   "drop": "SHOW-OFF выдыхается и садится. Герой проходит мимо под бит.",
+   "win": "Финишная арка, табло «FINISH 1ST». Он останавливается и молча поднимает руки, трибуны стихают.",
+   "render": {
+    "tpl": "race",
+    "mode": "tortoise",
+    "hero": "QUIET WORK",
+    "rivals": [
+     "SHOW-OFF"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42
+    ],
+    "words": [
+     "HE'S THE FAVORITE",
+     "YOU? NO WAY"
+    ],
+    "end": "STAY QUIET. FINISH LOUD."
+   }
+  },
+  {
+   "n": 20,
+   "cat": "Эго",
+   "label": "BUILD THE BASE FIRST.",
+   "title": "His Tower Was Slower",
+   "hook": "Двое строят башни. Серый «SHORTCUT» растёт быстро, герой кладёт фундамент.",
+   "pain": "Башня SHORTCUT за секунды выросла выше его головы. Толпа стоит у неё: «WHY SO SLOW?», «LOOK AT HIS TOWER».",
+   "drop": "На дропе башня SHORTCUT шатается и рушится. Герой строит дальше.",
+   "win": "Камера отъезжает: его башня ровно уходит за облака, на месте чужой — куча кирпичей. Снизу: «HOW?».",
+   "render": {
+    "tpl": "tower",
+    "rival": "SHORTCUT",
+    "counter": [
+     "DAY",
+     1,
+     900
+    ],
+    "words": [
+     "WHY SO SLOW?",
+     "LOOK AT HIS TOWER"
+    ],
+    "after": [
+     "HOW?"
+    ],
+    "end": "NO FOUNDATION. NO FUTURE."
+   }
+  },
+  {
+   "n": 21,
+   "cat": "Хейтеры",
+   "label": "THEY LAUGHED FIRST.",
+   "title": "Let Them Laugh",
+   "hook": "Стена «IMPOSSIBLE». Толпа у подножия показывает на героя пальцами.",
+   "pain": "«LOL.», «YOU CAN'T», «NEVER». Он падает с первого метра.",
+   "drop": "Удар бита — он лезет, не оборачиваясь, золотые зацепки загораются по пути вверх.",
+   "win": "Флаг на вершине. Снизу: «LUCKY.», «I KNEW HE COULD».",
+   "render": {
+    "tpl": "wall",
+    "obj": "IMPOSSIBLE",
+    "words": [
+     "LOL.",
+     "YOU CAN'T",
+     "NEVER"
+    ],
+    "after": [
+     "LUCKY.",
+     "I KNEW HE COULD"
+    ],
+    "end": "LET THEM LAUGH."
+   }
+  },
+  {
+   "n": 22,
+   "cat": "Хейтеры",
+   "label": "BUILD WITH THEIR STONES.",
+   "title": "A Castle Made of Insults",
+   "hook": "Толпа кидает в героя слова, и каждое падает к его ногам кирпичом.",
+   "pain": "«LOSER», «FAKE», «NOBODY». Он поднимает кирпичи и кладёт в стену.",
+   "drop": "Бит: чем больше бросают, тем быстрее растёт башня.",
+   "win": "Камера отъезжает: башня выше города, он сидит на краю под луной. Снизу те же люди: «HOW DID HE...?».",
+   "render": {
+    "tpl": "tower",
+    "brick_words": true,
+    "counter": [
+     "DAY",
+     1,
+     700
+    ],
+    "words": [
+     "LOSER",
+     "FAKE",
+     "NOBODY",
+     "CRINGE"
+    ],
+    "after": [
+     "HOW DID HE...?"
+    ],
+    "end": "BUILD WITH WHAT THEY THROW."
+   }
+  },
+  {
+   "n": 23,
+   "cat": "Хейтеры",
+   "label": "TURN DOWN THE NOISE.",
+   "title": "The Noise Was Never Real",
+   "hook": "Тёмная комната, на стене огромная тень с красными глазами и подписью «THEIR OPINION». Герой маленький у входа.",
+   "pain": "Тень гремит: «LOSER», «FAKE», «WHO ARE YOU?». Герой закрывает уши.",
+   "drop": "Удар бита — он делает шаг навстречу. С каждым шагом на долю бита тень сжимается.",
+   "win": "Это просто маленький серый человечек «JUST NOISE». Герой проходит мимо.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "THEIR OPINION",
+    "reveal": "JUST NOISE",
+    "words": [
+     "LOSER",
+     "FAKE",
+     "WHO ARE YOU?"
+    ],
+    "end": "THEIR OPINION ISN'T YOUR REALITY."
+   }
+  },
+  {
+   "n": 24,
+   "cat": "Хейтеры",
+   "label": "THEY'LL CLAP LATER.",
+   "title": "Same Crowd, Different Song",
+   "hook": "Ночной забег. Трибуны за перилами свистят герою: «BOO!», он бежит рядом с FAVORITE, HYPE и LUCK.",
+   "pain": "Он падает на 20-м километре, медали у FAVORITES. Толпа: «FAILURE».",
+   "drop": "Удар бита — он бежит один: дождь, листья, снег, закат, ночь. Каждые четыре доли новый сезон.",
+   "win": "Реванш, первый на финише. Та же толпа: «LEGEND!», «I KNEW IT!».",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "YOU",
+    "rivals": [
+     "FAVORITE",
+     "HYPE",
+     "LUCK"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     20
+    ],
+    "words": [
+     "BOO!",
+     "FAILURE"
+    ],
+    "after": [
+     "LEGEND!",
+     "I KNEW IT!"
+    ],
+    "end": "THE SAME CROWD WILL CLAP."
+   }
+  },
+  {
+   "n": 25,
+   "cat": "Хейтеры",
+   "label": "IN THE ARENA.",
+   "title": "Critics Sit, Fighters Climb",
+   "hook": "Стена «THE ARENA». Критики удобно стоят внизу.",
+   "pain": "«WEAK», «FAKE», «OVERRATED». Герой срывается, встаёт, снова лезет.",
+   "drop": "Бит: он лезет без остановок, на стене загораются золотые зацепки.",
+   "win": "Красный флаг на вершине. Камера отъезжает: критики стоят на том же месте и бормочут «HE GOT LUCKY».",
+   "render": {
+    "tpl": "wall",
+    "obj": "THE ARENA",
+    "words": [
+     "WEAK",
+     "FAKE",
+     "OVERRATED"
+    ],
+    "after": [
+     "HE GOT LUCKY"
+    ],
+    "end": "CRITICS NEVER CLIMB."
+   }
+  },
+  {
+   "n": 26,
+   "cat": "Хейтеры",
+   "label": "WHEN YOUR OWN DOUBT YOU.",
+   "title": "Love Them, Don't Obey Their Fear",
+   "hook": "Яма. Вокруг героя серые с подписями BE REALISTIC, SAFE JOB, WHAT WILL PEOPLE SAY.",
+   "pain": "Он лезет наверх, они хватают за ноги: «COME BACK DOWN», «STAY HERE».",
+   "drop": "Удар бита — он вырывает ногу из чужой руки и лезет вверх. Его больше не успевают схватить.",
+   "win": "Он выбирается на свет, оборачивается, становится на колено у края и протягивает руку вниз.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "BE REALISTIC",
+     "SAFE JOB",
+     "WHAT WILL PEOPLE SAY"
+    ],
+    "reach": true,
+    "words": [
+     "COME BACK DOWN",
+     "STAY HERE"
+    ],
+    "end": "LOVE THEM. DON'T OBEY THEIR FEARS."
+   }
+  },
+  {
+   "n": 27,
+   "cat": "Хейтеры",
+   "label": "DO IT IN THE DARK.",
+   "title": "Practice Where Nobody Sees",
+   "hook": "Пустая тёмная сцена. Герой стоит на колене и высекает искру — она гаснет.",
+   "pain": "Искры гаснут раз за разом. Из темноты: «NO TALENT», «GO HOME».",
+   "drop": "Удар бита — в его руке вспыхивает пламя «PRACTICE», темнота отступает.",
+   "win": "Свет расходится, другие тянутся к нему со своими огоньками.",
+   "render": {
+    "tpl": "light",
+    "flame": "PRACTICE",
+    "words": [
+     "NO TALENT",
+     "GO HOME"
+    ],
+    "end": "THE DARK IS WHERE YOU GET BRIGHT."
+   }
+  },
+  {
+   "n": 28,
+   "cat": "Хейтеры",
+   "label": "THE LABELS.",
+   "title": "They Named You Wrong",
+   "hook": "Герой тянется к свету, а на нём висят цепи с гирями LAZY, STUPID, NEVER, NOBODY.",
+   "pain": "Голоса повторяют: «THAT'S WHO YOU ARE», «ACCEPT IT».",
+   "drop": "Бит: цепи рвутся по одной, подпись над героем становится BUILDER.",
+   "win": "Без цепей он бежит вверх. Финал: вершина над облаками, над головой подпись BUILDER.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "LAZY",
+     "STUPID",
+     "NEVER",
+     "NOBODY"
+    ],
+    "hero_after": "BUILDER",
+    "goal": "WHO YOU ARE",
+    "words": [
+     "THAT'S WHO YOU ARE",
+     "ACCEPT IT"
+    ],
+    "end": "YOU DECIDE WHO YOU ARE."
+   }
+  },
+  {
+   "n": 29,
+   "cat": "Хейтеры",
+   "label": "WORDS VS PROOF.",
+   "title": "Results End Debates",
+   "hook": "Весы «THEIR WORDS / YOUR RESULTS». Серые сыплют камни LOSER, FAKE, NEVER.",
+   "pain": "Герой кладёт золото «RESULTS». Толпа: «NOBODY CARES».",
+   "drop": "Бит: на каждую долю он кладёт новый самородок, табло считает дни.",
+   "win": "Чаша RESULTS тяжелеет и опускается, камни LOSER, FAKE, NEVER скатываются на землю. Он поднимает руки.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "THEIR WORDS",
+    "side_r": "YOUR RESULTS",
+    "stones": [
+     "LOSER",
+     "FAKE",
+     "NEVER"
+    ],
+    "gold": "RESULTS",
+    "words": [
+     "NOBODY CARES"
+    ],
+    "end": "RESULTS END ALL DEBATES."
+   }
+  },
+  {
+   "n": 30,
+   "cat": "Хейтеры",
+   "label": "MOVE IN SILENCE.",
+   "title": "He Never Announced It",
+   "hook": "Ночь. Герой кладёт кирпичи без света и без слов.",
+   "pain": "Прохожие: «WHAT IS HE DOING?», «HE'S NOTHING».",
+   "drop": "Бит: ночь за ночью, сезон за сезоном он кладёт кирпичи, табло «NIGHT» летит вперёд.",
+   "win": "Утром над городом стоит башня. Внизу: «WHEN DID HE BUILD THAT?».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "NIGHT",
+     1,
+     800
+    ],
+    "words": [
+     "WHAT IS HE DOING?",
+     "HE'S NOTHING"
+    ],
+    "after": [
+     "WHEN DID HE BUILD THAT?"
+    ],
+    "end": "MOVE IN SILENCE."
+   }
+  },
+  {
+   "n": 31,
+   "cat": "Терпение",
+   "label": "REJECTION IS REDIRECTION.",
+   "title": "The No That Saved Him",
+   "hook": "Развилка: табличка «YES» и табличка «NO». Всех пускают налево, герою достаётся «NO».",
+   "pain": "Он стоит у своей дороги. Толпа уходит налево и смеётся: «REJECTED», «UNLUCKY».",
+   "drop": "Левая дорога упирается в туман. Бит, герой идёт по своей.",
+   "win": "Склейка: дорога «NO» выводит на вершину над облаками, рассвет встаёт у него за спиной.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "YES",
+    "sign_r": "NO",
+    "words": [
+     "REJECTED",
+     "UNLUCKY"
+    ],
+    "end": "REJECTION IS REDIRECTION."
+   }
+  },
+  {
+   "n": 32,
+   "cat": "Терпение",
+   "label": "DON'T COMPARE TIMELINES.",
+   "title": "Your Time Is Coming",
+   "hook": "Герой сажает семя, у соседей сразу цветы «FAST».",
+   "pain": "Годы идут: осень, зима, табло «YEAR 5». Земля голая. Соседи хохочут: «LATE», «BEHIND».",
+   "drop": "Удар бита — из земли выстреливает ствол, ветви раскрываются одна за другой.",
+   "win": "Огромное дерево горит золотыми листьями, камера отъезжает. Цветы соседей давно поникли и посерели.",
+   "render": {
+    "tpl": "seed",
+    "seed": "YOUR TIME",
+    "quick": "FAST",
+    "counter": [
+     "YEAR",
+     1,
+     6
+    ],
+    "words": [
+     "LATE",
+     "BEHIND"
+    ],
+    "end": "DON'T COMPARE TIMELINES."
+   }
+  },
+  {
+   "n": 33,
+   "cat": "Терпение",
+   "label": "THE STRUGGLE IS THE STRENGTH.",
+   "title": "Wings Come From Pain",
+   "hook": "Герой тянется к свету, цепи с гирями PAIN, LOSS, DOUBT держат его.",
+   "pain": "Он падает и встаёт. Голоса: «IT'S TOO MUCH», «STOP».",
+   "drop": "Удар бита — первая цепь лопается со вспышкой, за ней PAIN, LOSS, DOUBT одна за другой.",
+   "win": "Он бежит к свету и стоит на вершине. Он прошёл всё это и стал сильнее.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PAIN",
+     "LOSS",
+     "DOUBT"
+    ],
+    "goal": "STRENGTH",
+    "words": [
+     "IT'S TOO MUCH",
+     "STOP"
+    ],
+    "end": "THE STRUGGLE IS THE STRENGTH."
+   }
+  },
+  {
+   "n": 34,
+   "cat": "Терпение",
+   "label": "A SETBACK IS A SETUP.",
+   "title": "He Fell to Rise Higher",
+   "hook": "Ночной забег: герой YOU бежит в группе с DOUBT, FEAR и THEM, табло считает километры.",
+   "pain": "Падение на 15-м километре. Толпа: «IT'S OVER», «HE'S DONE».",
+   "drop": "Удар бита — он бежит один под дождём, по листьям и снегу. Падение стало его стартом.",
+   "win": "Реванш: обгоняет DOUBT, FEAR и THEM и первым пересекает финиш, «FINISH 1ST».",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "YOU",
+    "rivals": [
+     "DOUBT",
+     "FEAR",
+     "THEM"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     15
+    ],
+    "words": [
+     "IT'S OVER",
+     "HE'S DONE"
+    ],
+    "end": "A SETBACK IS A SETUP."
+   }
+  },
+  {
+   "n": 35,
+   "cat": "Терпение",
+   "label": "WINTER DOESN'T LAST.",
+   "title": "Keep Watering",
+   "hook": "Снег. Герой стоит на коленях у голой земли и поливает её, хотя вокруг зима.",
+   "pain": "Соседи хвастают быстрыми цветами «EASY» и смеются: «IT'S DEAD», «STOP».",
+   "drop": "Удар бита — весна: побег рвётся из земли и вырастает в дерево за секунды.",
+   "win": "Золотое дерево цветёт, листья кружат в воздухе. Он стоит под ним с поднятыми руками.",
+   "render": {
+    "tpl": "seed",
+    "seed": "HOPE",
+    "quick": "EASY",
+    "counter": [
+     "WINTER",
+     1,
+     4
+    ],
+    "words": [
+     "IT'S DEAD",
+     "STOP"
+    ],
+    "end": "SPRING ALWAYS COMES."
+   }
+  },
+  {
+   "n": 36,
+   "cat": "Терпение",
+   "label": "IT'S NOT TOO LATE.",
+   "title": "He Started at 40",
+   "hook": "Песочные часы, герой сидит у подножия. Табло «AGE 25».",
+   "pain": "Годы уходят. Голоса: «TOO OLD», «TOO LATE». Табло «AGE 40».",
+   "drop": "Последняя песчинка. Он встаёт, толкает огромные часы, и они переворачиваются.",
+   "win": "Табло сбрасывается на «DAY 1», он бежит сквозь сезоны. Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "AGE",
+     25,
+     40
+    ],
+    "words": [
+     "TOO OLD",
+     "TOO LATE"
+    ],
+    "reset": "DAY 1",
+    "end": "IT'S NOT TOO LATE."
+   }
+  },
+  {
+   "n": 37,
+   "cat": "Терпение",
+   "label": "ONE SPARK.",
+   "title": "100 Sparks Failed",
+   "hook": "Полная темнота. Герой на коленях высекает искры — они вспыхивают и гаснут.",
+   "pain": "Сто искр гаснут. Голоса: «GIVE UP», «IT WON'T LIGHT».",
+   "drop": "Удар бита — сто первая искра становится пламенем «PATIENCE».",
+   "win": "Свет расходится кругом, серые фигуры подходят и зажигают свои огни от его огня.",
+   "render": {
+    "tpl": "light",
+    "flame": "PATIENCE",
+    "words": [
+     "GIVE UP",
+     "IT WON'T LIGHT"
+    ],
+    "end": "ONE SPARK CHANGES EVERYTHING."
+   }
+  },
+  {
+   "n": 38,
+   "cat": "Терпение",
+   "label": "OVERNIGHT SUCCESS.",
+   "title": "10 Years to Be Overnight",
+   "hook": "Пустая площадка, табло «YEAR 1». Герой кладёт первый кирпич, рядом останавливаются прохожие.",
+   "pain": "«STILL NOTHING?», «GET A JOB». Башня растёт мучительно медленно.",
+   "drop": "Удар бита — годы летят сменой сезонов, табло несётся к «YEAR 10», башня растёт в небо.",
+   "win": "«YEAR 10», башня до неба. Снизу: «OVERNIGHT SUCCESS!».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "YEAR",
+     1,
+     10
+    ],
+    "words": [
+     "STILL NOTHING?",
+     "GET A JOB"
+    ],
+    "after": [
+     "OVERNIGHT SUCCESS!"
+    ],
+    "end": "OVERNIGHT TAKES 10 YEARS."
+   }
+  },
+  {
+   "n": 39,
+   "cat": "Терпение",
+   "label": "DON'T RUSH.",
+   "title": "The Fast Ones Crashed",
+   "hook": "Старт: RUSH срывается вперёд, герой PATIENCE бежит ровно.",
+   "pain": "Он бежит ровно, табло считает километры. С трибун: «TOO SLOW», «HURRY UP».",
+   "drop": "Впереди на обочине сидит выдохшийся RUSH. На ударе бита герой проходит мимо тем же темпом.",
+   "win": "Финишная арка, «FINISH 1ST». PATIENCE поднимает руки, соперника даже не видно.",
+   "render": {
+    "tpl": "race",
+    "mode": "tortoise",
+    "hero": "PATIENCE",
+    "rivals": [
+     "RUSH"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42
+    ],
+    "words": [
+     "TOO SLOW",
+     "HURRY UP"
+    ],
+    "end": "SLOW AND STEADY STILL WINS."
+   }
+  },
+  {
+   "n": 40,
+   "cat": "Терпение",
+   "label": "PATIENCE PAYS.",
+   "title": "Shortcuts Weigh Nothing",
+   "hook": "Весы «SHORTCUTS / PATIENCE». Серые валят камни HACKS, TRICKS, GET RICH QUICK.",
+   "pain": "Герой кладёт на правую чашу один золотой самородок «PATIENCE». Весы не двигаются. Смех: «SO SLOW».",
+   "drop": "Бит: каждый день новый самородок, табло считает дни, чаша медленно ползёт вниз.",
+   "win": "Весы перевешивают в его сторону, камни HACKS, TRICKS, GET RICH QUICK скатываются на землю.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "SHORTCUTS",
+    "side_r": "PATIENCE",
+    "stones": [
+     "HACKS",
+     "TRICKS",
+     "GET RICH QUICK"
+    ],
+    "gold": "PATIENCE",
+    "words": [
+     "SO SLOW"
+    ],
+    "end": "PATIENCE OUTWEIGHS SHORTCUTS."
+   }
+  },
+  {
+   "n": 41,
+   "cat": "Одиночество",
+   "label": "ALONE AT THE TOP.",
+   "title": "Not Everyone Makes It",
+   "hook": "Пятеро начинают лезть на стену «THE TOP» вместе с героем.",
+   "pain": "Один за другим срываются и уходят: «TOO HARD», «I'M TIRED», «SEE YOU».",
+   "drop": "Удар бита — он лезет один, золотые зацепки загораются по пути.",
+   "win": "Красный флаг на вершине. Камера отъезжает: внизу пусто, все попутчики ушли.",
+   "render": {
+    "tpl": "wall",
+    "obj": "THE TOP",
+    "quitters": [
+     "FRIEND",
+     "FRIEND",
+     "FRIEND"
+    ],
+    "words": [
+     "TOO HARD",
+     "I'M TIRED",
+     "SEE YOU"
+    ],
+    "end": "SOME PATHS ARE WALKED ALONE."
+   }
+  },
+  {
+   "n": 42,
+   "cat": "Одиночество",
+   "label": "THE NIGHTS YOU STAYED IN.",
+   "title": "While They Partied",
+   "hook": "Ночь, вдали огни вечеринки. Герой кладёт кирпич.",
+   "pain": "Друзья: «COME TO THE PARTY», «YOU'RE BORING». Уходят.",
+   "drop": "Бит: ночь за ночью, сезон за сезоном он кладёт кирпичи, табло «NIGHT» мчится вперёд.",
+   "win": "Камера отъезжает: башня выше города, он сидит на краю. Старые друзья внизу: «HE CHANGED».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "NIGHT",
+     1,
+     600
+    ],
+    "words": [
+     "COME TO THE PARTY",
+     "YOU'RE BORING"
+    ],
+    "after": [
+     "HE CHANGED"
+    ],
+    "end": "THE NIGHTS YOU STAYED IN PAID OFF."
+   }
+  },
+  {
+   "n": 43,
+   "cat": "Одиночество",
+   "label": "LEAVE THE HERD.",
+   "title": "Walk Away From the Crowd",
+   "hook": "Ночная развилка: табличка «EVERYONE» налево, крутая лестница «YOUR PATH» направо. Толпа сворачивает налево.",
+   "pain": "Толпа уходит налево и зовёт: «COME WITH US», «WEIRDO».",
+   "drop": "Их дорога уходит в туман и обрывается. Удар бита — он поднимается по своей лестнице.",
+   "win": "Склейка: вершина над облаками на рассвете. Он один, руки вверх.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "EVERYONE",
+    "sign_r": "YOUR PATH",
+    "words": [
+     "COME WITH US",
+     "WEIRDO"
+    ],
+    "end": "THE CROWD WON'T TAKE YOU FAR."
+   }
+  },
+  {
+   "n": 44,
+   "cat": "Одиночество",
+   "label": "NO ONE IS COMING.",
+   "title": "He Saved Himself",
+   "hook": "Герой на дне ямы. Рядом серые SELF-PITY, WAITING, BLAME.",
+   "pain": "Он лезет по стене ямы, SELF-PITY хватает его за ногу и стаскивает вниз: «SOMEONE WILL HELP», «WAIT».",
+   "drop": "Удар бита — он вырывается и лезет сам, никто больше не успевает схватить.",
+   "win": "Он выбирается из ямы наверх, на тёплый свет, и поднимает руки.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "SELF-PITY",
+     "WAITING",
+     "BLAME"
+    ],
+    "words": [
+     "SOMEONE WILL HELP",
+     "WAIT"
+    ],
+    "end": "NO ONE IS COMING. GO."
+   }
+  },
+  {
+   "n": 45,
+   "cat": "Одиночество",
+   "label": "THE CAVE.",
+   "title": "Isolation Builds Diamonds",
+   "hook": "Пещера, полная тьма. Герой один стоит на колене, вокруг бродят серые тени.",
+   "pain": "Искры гаснут. Эхо: «YOU'RE ALONE», «NOBODY CARES».",
+   "drop": "Удар бита — в его руке вспыхивает огонь «FOCUS».",
+   "win": "Пещера светится, серые фигуры подходят и зажигают свои огни от его огня.",
+   "render": {
+    "tpl": "light",
+    "flame": "FOCUS",
+    "words": [
+     "YOU'RE ALONE",
+     "NOBODY CARES"
+    ],
+    "end": "ISOLATION IS WHERE YOU SHARPEN."
+   }
+  },
+  {
+   "n": 46,
+   "cat": "Одиночество",
+   "label": "EMPTY STADIUM.",
+   "title": "Train Like No One Is Watching",
+   "hook": "Ночной забег. Герой с подписью NOBODY бежит рядом со STARS, FAME и HYPE.",
+   "pain": "Падение на 28-м километре. Толпа: «WHO IS HE?», «NOBODY».",
+   "drop": "Удар бита — тренировки в пустоте: дождь, снег, закат. Подпись над ним меняется на YOU.",
+   "win": "Реванш: обгоняет STARS, FAME и HYPE, «FINISH 1ST». С трибун: «WHO IS HE?!».",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "NOBODY",
+    "hero_after": "YOU",
+    "rivals": [
+     "STARS",
+     "FAME",
+     "HYPE"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     28
+    ],
+    "words": [
+     "WHO IS HE?",
+     "NOBODY"
+    ],
+    "after": [
+     "WHO IS HE?!"
+    ],
+    "end": "TRAIN IN THE EMPTY. WIN IN THE FULL."
+   }
+  },
+  {
+   "n": 47,
+   "cat": "Одиночество",
+   "label": "LEAD WITHOUT APPLAUSE.",
+   "title": "Your Path Lights Up Behind You",
+   "hook": "Тёмная дорога. Серые фигуры бродят вслепую, герой на коленях высекает искры.",
+   "pain": "Искры гаснут. Из темноты: «WHO FOLLOWS YOU?», «NO ONE».",
+   "drop": "Удар бита — в его руке вспыхивает огонь «LEAD», он встаёт и поднимает его.",
+   "win": "Люди идут на свет и по очереди зажигают свои огни от его огня. Над горизонтом светлеет.",
+   "render": {
+    "tpl": "light",
+    "flame": "LEAD",
+    "words": [
+     "WHO FOLLOWS YOU?",
+     "NO ONE"
+    ],
+    "end": "LEAD WITHOUT AN AUDIENCE."
+   }
+  },
+  {
+   "n": 48,
+   "cat": "Одиночество",
+   "label": "NOBODY CLAPS FOR THE GRIND.",
+   "title": "Hours Nobody Saw",
+   "hook": "Огромная глыба «THE DREAM». Табло «HOURS 1». Герой бьёт киркой.",
+   "pain": "Удар за ударом. Голоса: «NOBODY CARES», «WHO ARE YOU?».",
+   "drop": "Удар бита — по глыбе бегут золотые трещины, удары идут в такт.",
+   "win": "Глыба разлетается, пыль оседает, за ней рассвет. Он проходит сквозь пролом.",
+   "render": {
+    "tpl": "hits",
+    "obj": "THE DREAM",
+    "counter": [
+     "HOURS",
+     1,
+     10000
+    ],
+    "tool": "pickaxe",
+    "words": [
+     "NOBODY CARES",
+     "WHO ARE YOU?"
+    ],
+    "end": "NOBODY CLAPS FOR THE GRIND."
+   }
+  },
+  {
+   "n": 49,
+   "cat": "Одиночество",
+   "label": "PLANT FOR OTHERS.",
+   "title": "Shade He Never Needed",
+   "hook": "Герой сажает дерево один, соседи сажают цветы «FOR ME».",
+   "pain": "Годы, табло «YEAR 1… 19». У соседей цветы «FOR ME», у него голая земля. «WHY BOTHER?», «YOU WON'T SEE IT».",
+   "drop": "Удар бита — из земли поднимается ствол, ветви раскрываются одна за другой.",
+   "win": "Огромное золотое дерево. Те, кто смеялся, приходят и садятся в его тени.",
+   "render": {
+    "tpl": "seed",
+    "seed": "FOR OTHERS",
+    "quick": "FOR ME",
+    "shelter": true,
+    "counter": [
+     "YEAR",
+     1,
+     20
+    ],
+    "words": [
+     "WHY BOTHER?",
+     "YOU WON'T SEE IT"
+    ],
+    "end": "PLANT TREES FOR SHADE YOU'LL NEVER SIT IN."
+   }
+  },
+  {
+   "n": 50,
+   "cat": "Одиночество",
+   "label": "ALONE ISN'T LONELY.",
+   "title": "The Shadow Called Loneliness",
+   "hook": "Тёмная комната, на стене огромная тень «LONELINESS» с красными глазами.",
+   "pain": "Шёпот: «NO FRIENDS», «NOBODY CALLS». Герой дрожит, пятится и садится на пол.",
+   "drop": "Удар бита — он встаёт и делает шаг навстречу. С каждым шагом тень меньше.",
+   "win": "Тень сжимается в маленькую спокойную фигурку «PEACE». Он проходит мимо к свету.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "LONELINESS",
+    "reveal": "PEACE",
+    "words": [
+     "NO FRIENDS",
+     "NOBODY CALLS"
+    ],
+    "end": "ALONE ISN'T LONELY."
+   }
+  },
+  {
+   "n": 51,
+   "cat": "Соблазны",
+   "label": "YOUR PHONE OWNS YOU.",
+   "title": "The Glowing Chain",
+   "hook": "Герой тянется к вершине, к нему пристёгнуты гири PHONE, SCROLL, NOTIFICATIONS.",
+   "pain": "Тянут назад. Голоса: «ONE MORE VIDEO», «CHECK IT».",
+   "drop": "Удар бита — цепь PHONE лопается со вспышкой, за ней SCROLL и NOTIFICATIONS.",
+   "win": "Он бежит к свету «YOUR LIFE». Финал: вершина на рассвете, руки вверх.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PHONE",
+     "SCROLL",
+     "NOTIFICATIONS"
+    ],
+    "goal": "YOUR LIFE",
+    "words": [
+     "ONE MORE VIDEO",
+     "CHECK IT"
+    ],
+    "end": "PUT IT DOWN. GO."
+   }
+  },
+  {
+   "n": 52,
+   "cat": "Соблазны",
+   "label": "CHOOSE YOUR HARD.",
+   "title": "Easy Now, Hard Later",
+   "hook": "Развилка: широкая тёплая дорога «EASY NOW» и крутая лестница «HARD NOW».",
+   "pain": "Толпа уходит по лёгкой дороге и смеётся над ним: «RELAX», «WHY SUFFER?». Он поднимается по ступеням.",
+   "drop": "Лёгкая дорога проваливается кусками в темноту. Удар бита — он поднимается быстрее.",
+   "win": "Склейка: трудная дорога вывела на вершину над облаками.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "EASY NOW",
+    "sign_r": "HARD NOW",
+    "words": [
+     "RELAX",
+     "WHY SUFFER?"
+    ],
+    "end": "DISCIPLINE IS HARD. REGRET IS HARDER."
+   }
+  },
+  {
+   "n": 53,
+   "cat": "Соблазны",
+   "label": "COMFORT IS A CAGE.",
+   "title": "The Couch That Ate Years",
+   "hook": "Песочные часы, герой сидит с телефоном. Табло «AGE 18».",
+   "pain": "«ONE MORE EPISODE», «START MONDAY». Табло «AGE 30».",
+   "drop": "Он поднимает голову, бросает телефон, встаёт и переворачивает огромные часы.",
+   "win": "Табло «DAY 1», он бежит сквозь сезоны. Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "AGE",
+     18,
+     30
+    ],
+    "words": [
+     "ONE MORE EPISODE",
+     "START MONDAY"
+    ],
+    "reset": "DAY 1",
+    "end": "COMFORT IS A SLOW CAGE."
+   }
+  },
+  {
+   "n": 54,
+   "cat": "Соблазны",
+   "label": "DELAY THE REWARD.",
+   "title": "Spend It or Plant It",
+   "hook": "Герой закапывает монету «1 COIN», соседи тратят свои на быстрые радости «FUN».",
+   "pain": "Соседи тратят монеты на быстрые цветы «FUN» и машут ему: «LIVE A LITTLE», «BORING».",
+   "drop": "Удар бита — из закопанной монеты вырастает ствол, ветви тянутся вверх.",
+   "win": "Дерево с золотыми листьями-монетами. Цветы соседей поникли.",
+   "render": {
+    "tpl": "seed",
+    "seed": "1 COIN",
+    "quick": "FUN",
+    "counter": [
+     "YEAR",
+     1,
+     7
+    ],
+    "words": [
+     "LIVE A LITTLE",
+     "BORING"
+    ],
+    "end": "PLANT THE COIN."
+   }
+  },
+  {
+   "n": 55,
+   "cat": "Соблазны",
+   "label": "FOCUS IS SAYING NO.",
+   "title": "Everything Pulls You Back",
+   "hook": "Гири PARTY, ONE MORE, LATER, SLEEP IN держат героя.",
+   "pain": "Гири тянут назад. Голоса: «JUST TONIGHT», «YOU DESERVE IT». Он падает на колени.",
+   "drop": "Удар бита — он встаёт, цепи рвутся одна за другой: PARTY, ONE MORE, LATER, SLEEP IN.",
+   "win": "Он бежит к свету «THE GOAL». Финал: вершина над облаками.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PARTY",
+     "ONE MORE",
+     "LATER",
+     "SLEEP IN"
+    ],
+    "goal": "THE GOAL",
+    "words": [
+     "JUST TONIGHT",
+     "YOU DESERVE IT"
+    ],
+    "end": "FOCUS IS SAYING NO."
+   }
+  },
+  {
+   "n": 56,
+   "cat": "Соблазны",
+   "label": "WASTED HOURS.",
+   "title": "Where Did Your Day Go?",
+   "hook": "Весы «SCROLLING / WORK». Камни SCROLL, GAMES, GOSSIP.",
+   "pain": "Герой кладёт золото «1 HOUR». Смех: «ONLY ONE HOUR?».",
+   "drop": "Бит: каждый день по золотому часу, табло считает дни.",
+   "win": "Чаша WORK опускается, камни SCROLL, GAMES, GOSSIP падают на землю.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "SCROLLING",
+    "side_r": "WORK",
+    "stones": [
+     "SCROLL",
+     "GAMES",
+     "GOSSIP"
+    ],
+    "gold": "1 HOUR",
+    "words": [
+     "ONLY ONE HOUR?"
+    ],
+    "end": "ONE FOCUSED HOUR WEIGHS MORE."
+   }
+  },
+  {
+   "n": 57,
+   "cat": "Соблазны",
+   "label": "CHEAP DOPAMINE.",
+   "title": "The Pit of 5 More Minutes",
+   "hook": "Яма. Серые SCROLL, GAMES, SNACKS вокруг героя.",
+   "pain": "Он лезет, SCROLL хватает его за ногу и тянет вниз: «STAY», «JUST 5 MORE MINUTES».",
+   "drop": "Удар бита — он вырывается, руки серых хватают пустоту.",
+   "win": "Он выбирается из ямы на тёплый свет и поднимает руки.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "SCROLL",
+     "GAMES",
+     "SNACKS"
+    ],
+    "words": [
+     "STAY",
+     "JUST 5 MORE MINUTES"
+    ],
+    "end": "CHEAP PLEASURE. EXPENSIVE COST."
+   }
+  },
+  {
+   "n": 58,
+   "cat": "Соблазны",
+   "label": "START TODAY.",
+   "title": "The Monday That Never Came",
+   "hook": "Огромные песочные часы. Герой сидит с телефоном, табло «MONDAY 1».",
+   "pain": "«NEXT MONDAY», «TOMORROW». Понедельники проходят, табло «MONDAY 52».",
+   "drop": "Он встаёт (это даже не понедельник), бросает телефон и переворачивает часы.",
+   "win": "Табло «DAY 1», он бежит сквозь сезоны. Финал: вершина.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "MONDAY",
+     1,
+     52
+    ],
+    "words": [
+     "NEXT MONDAY",
+     "TOMORROW"
+    ],
+    "reset": "DAY 1",
+    "end": "START TODAY. NOT MONDAY."
+   }
+  },
+  {
+   "n": 59,
+   "cat": "Соблазны",
+   "label": "CUT THE ROPE.",
+   "title": "Bad Habits Sink You",
+   "hook": "Гири EXCUSES, LAZINESS, JUNK FOOD, SLEEPING IN на цепях.",
+   "pain": "Гири тянут назад. Голоса: «IT'S FINE», «ONE MORE TIME». Он падает на колени.",
+   "drop": "Удар бита — цепи рвутся по одной: EXCUSES, LAZINESS, JUNK FOOD, SLEEPING IN.",
+   "win": "Он бежит к свету «BETTER YOU». Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "EXCUSES",
+     "LAZINESS",
+     "JUNK FOOD",
+     "SLEEPING IN"
+    ],
+    "goal": "BETTER YOU",
+    "words": [
+     "IT'S FINE",
+     "ONE MORE TIME"
+    ],
+    "end": "CUT THE ROPE."
+   }
+  },
+  {
+   "n": 60,
+   "cat": "Соблазны",
+   "label": "FOCUS ON ONE.",
+   "title": "Chase Two Rabbits, Catch None",
+   "hook": "Развилка «EVERYTHING» и «ONE THING». Толпа идёт туда, где всё сразу.",
+   "pain": "Толпа хватается за всё сразу: «DO IT ALL», «WHY ONLY ONE?».",
+   "drop": "Их дорога рассыпается кусками. Удар бита — он поднимается по одной лестнице.",
+   "win": "Склейка: он на вершине одной цели, рассвет.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "EVERYTHING",
+    "sign_r": "ONE THING",
+    "words": [
+     "DO IT ALL",
+     "WHY ONLY ONE?"
+    ],
+    "end": "ONE GOAL. FULL FORCE."
+   }
+  },
+  {
+   "n": 61,
+   "cat": "Страх",
+   "label": "FEAR.",
+   "title": "Fear Is Smaller Than It Looks",
+   "hook": "Тёмная комната, на стене огромная тень «FEAR» с красными глазами нависает над героем.",
+   "pain": "Тень рычит: «YOU'LL FAIL», «THEY'LL LAUGH». Герой дрожит.",
+   "drop": "Удар бита — шаг вперёд. С каждым шагом тень сжимается.",
+   "win": "Тень оказывается маленькой фигуркой «A THOUGHT». Он перешагивает её и идёт к свету.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "FEAR",
+    "reveal": "A THOUGHT",
+    "words": [
+     "YOU'LL FAIL",
+     "THEY'LL LAUGH"
+    ],
+    "end": "FEAR IS SMALLER UP CLOSE."
+   }
+  },
+  {
+   "n": 62,
+   "cat": "Страх",
+   "label": "JUMP BEFORE YOU'RE READY.",
+   "title": "Safe Road to Nowhere",
+   "hook": "Развилка: ровная дорога «STAY SAFE» и лестница вверх «THE LEAP».",
+   "pain": "Толпа выбирает безопасную дорогу: «TOO RISKY», «WHAT IF YOU FALL?». Он поднимается по ступеням.",
+   "drop": "Безопасная дорога уходит в туман и обрывается. Удар бита — он поднимается.",
+   "win": "Склейка: вершина над облаками, он вскидывает руки.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "STAY SAFE",
+    "sign_r": "THE LEAP",
+    "words": [
+     "TOO RISKY",
+     "WHAT IF YOU FALL?"
+    ],
+    "end": "YOU'LL NEVER FEEL READY."
+   }
+  },
+  {
+   "n": 63,
+   "cat": "Страх",
+   "label": "THE FIRST STEP.",
+   "title": "The Highest Wall Was in His Head",
+   "hook": "Стена до неба с надписью «WHAT IF I FAIL?». Толпа внизу.",
+   "pain": "«YOU'LL FALL», «DON'T». Он срывается дважды и садится у подножия.",
+   "drop": "Удар бита — встаёт и лезет, загораются золотые зацепки.",
+   "win": "Флаг на вершине. Снизу: «HOW?».",
+   "render": {
+    "tpl": "wall",
+    "obj": "WHAT IF I FAIL?",
+    "words": [
+     "YOU'LL FALL",
+     "DON'T"
+    ],
+    "after": [
+     "HOW?"
+    ],
+    "end": "THE FIRST STEP IS THE HARDEST."
+   }
+  },
+  {
+   "n": 64,
+   "cat": "Страх",
+   "label": "THE UNKNOWN.",
+   "title": "Walk Into the Dark",
+   "hook": "Полная тьма. Герой на коленях, в руке едва тлеет искра.",
+   "pain": "Из темноты: «TURN BACK», «IT'S DANGEROUS». Искры гаснут.",
+   "drop": "Удар бита — пламя «COURAGE», он встаёт и поднимает его.",
+   "win": "Темнота светлеет, другие идут к нему и зажигают свои огни.",
+   "render": {
+    "tpl": "light",
+    "flame": "COURAGE",
+    "words": [
+     "TURN BACK",
+     "IT'S DANGEROUS"
+    ],
+    "end": "GROWTH LIVES IN THE UNKNOWN."
+   }
+  },
+  {
+   "n": 65,
+   "cat": "Страх",
+   "label": "SPEAK ANYWAY.",
+   "title": "The Eyes in the Dark",
+   "hook": "Тёмная комната. На стене огромная тень «JUDGMENT» с красными глазами.",
+   "pain": "«THEY'RE WATCHING», «DON'T EMBARRASS YOURSELF».",
+   "drop": "Удар бита — шаг вперёд, тень сжимается.",
+   "win": "Там никого, только маленькая фигурка «NOBODY».",
+   "render": {
+    "tpl": "shadow",
+    "obj": "JUDGMENT",
+    "reveal": "NOBODY",
+    "words": [
+     "THEY'RE WATCHING",
+     "DON'T EMBARRASS YOURSELF"
+    ],
+    "end": "NOBODY WATCHES AS CLOSE AS YOU THINK."
+   }
+  },
+  {
+   "n": 66,
+   "cat": "Страх",
+   "label": "THE OPEN CAGE.",
+   "title": "The Lock Was Never There",
+   "hook": "Герой тянется к свету «OUTSIDE», но одна цепь «COMFORT ZONE» держит его у тяжёлой гири.",
+   "pain": "Голос: «IT'S SAFE HERE», «DON'T GO». Он падает на колени.",
+   "drop": "Удар бита — одно движение, и цепь лопается. Она никогда не была крепкой.",
+   "win": "Он бежит к свету. Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "COMFORT ZONE"
+    ],
+    "goal": "OUTSIDE",
+    "words": [
+     "IT'S SAFE HERE",
+     "DON'T GO"
+    ],
+    "end": "THE CAGE WAS NEVER LOCKED."
+   }
+  },
+  {
+   "n": 67,
+   "cat": "Страх",
+   "label": "YOU OUTGREW IT.",
+   "title": "The Old Rope",
+   "hook": "Тонкие цепи PAST, OLD YOU держат взрослого героя.",
+   "pain": "Голоса: «YOU ALWAYS FAIL», «REMEMBER LAST TIME». Он опускается на колени.",
+   "drop": "Удар бита — рывок, тонкие цепи PAST и OLD YOU лопаются.",
+   "win": "Он бежит к свету «NEW YOU» и стоит на вершине.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PAST",
+     "OLD YOU"
+    ],
+    "goal": "NEW YOU",
+    "words": [
+     "YOU ALWAYS FAIL",
+     "REMEMBER LAST TIME"
+    ],
+    "end": "YOU'RE STRONGER THAN WHAT HOLDS YOU."
+   }
+  },
+  {
+   "n": 68,
+   "cat": "Страх",
+   "label": "WHAT IF.",
+   "title": "What If It Works?",
+   "hook": "Весы. Камни «WHAT IF I FAIL?», «WHAT IF THEY LAUGH?».",
+   "pain": "Герой кладёт золото «WHAT IF IT WORKS?». «NAIVE».",
+   "drop": "Бит: золото «WHAT IF IT WORKS?» копится день за днём.",
+   "win": "Весы перевешивают, камни страха скатываются на землю.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "FEAR",
+    "side_r": "HOPE",
+    "stones": [
+     "WHAT IF I FAIL?",
+     "WHAT IF THEY LAUGH?"
+    ],
+    "gold": "WHAT IF IT WORKS?",
+    "words": [
+     "NAIVE"
+    ],
+    "end": "ASK THE BETTER QUESTION."
+   }
+  },
+  {
+   "n": 69,
+   "cat": "Страх",
+   "label": "FACE IT.",
+   "title": "The Only Way Out Is Through",
+   "hook": "Скала «FEAR», герой с молотом. Табло «TRIES 1».",
+   "pain": "Голоса: «RUN», «YOU CAN'T». Дождь, он опускает молот.",
+   "drop": "Удар бита — первая золотая трещина, удары в такт.",
+   "win": "Скала «FEAR» разлетается, за ней рассвет. Он проходит насквозь.",
+   "render": {
+    "tpl": "hits",
+    "obj": "FEAR",
+    "counter": [
+     "TRIES",
+     1,
+     300
+    ],
+    "tool": "hammer",
+    "words": [
+     "RUN",
+     "YOU CAN'T"
+    ],
+    "end": "THE ONLY WAY OUT IS THROUGH."
+   }
+  },
+  {
+   "n": 70,
+   "cat": "Страх",
+   "label": "FALL 7. RISE 8.",
+   "title": "Get Up Eight",
+   "hook": "Ночной забег: герой YOU бежит рядом с DOUBT, FEAR и SHAME.",
+   "pain": "На 7-м километре он падает на колени. Пьедестал забирают DOUBT, FEAR и SHAME. «STAY DOWN», «QUIT».",
+   "drop": "Удар бита — он встаёт и бежит один: дождь, листья, снег, закат.",
+   "win": "Реванш: обгоняет всех троих, «FINISH 1ST».",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "YOU",
+    "rivals": [
+     "DOUBT",
+     "FEAR",
+     "SHAME"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     7
+    ],
+    "words": [
+     "STAY DOWN",
+     "QUIT"
+    ],
+    "end": "FALL SEVEN TIMES. STAND UP EIGHT."
+   }
+  },
+  {
+   "n": 71,
+   "cat": "Окружение",
+   "label": "THE BUCKET.",
+   "title": "Crabs in a Bucket",
+   "hook": "Яма. Вокруг героя серые ENVY, DOUBT и OLD FRIENDS, он смотрит на свет наверху.",
+   "pain": "Он лезет, его тянут вниз: «STAY HERE», «WHO DO YOU THINK YOU ARE?».",
+   "drop": "Удар бита — вырывается и лезет, руки серых хватают пустоту.",
+   "win": "Наверху протягивает руку тем, кто хочет подняться.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "ENVY",
+     "DOUBT",
+     "OLD FRIENDS"
+    ],
+    "reach": true,
+    "words": [
+     "STAY HERE",
+     "WHO DO YOU THINK YOU ARE?"
+    ],
+    "end": "LEAVE THE BUCKET."
+   }
+  },
+  {
+   "n": 72,
+   "cat": "Окружение",
+   "label": "YOUR CIRCLE.",
+   "title": "You Become Your Five",
+   "hook": "Яма. Вокруг героя серые LAZY, NEGATIVE и GOSSIP.",
+   "pain": "Он лезет, его стаскивают: «RELAX», «WHY TRY?».",
+   "drop": "Удар бита — он вырывается и уходит наверх.",
+   "win": "Он выбирается на свет, внизу остаются те же трое.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "LAZY",
+     "NEGATIVE",
+     "GOSSIP"
+    ],
+    "words": [
+     "RELAX",
+     "WHY TRY?"
+    ],
+    "end": "CHOOSE YOUR FIVE."
+   }
+  },
+  {
+   "n": 73,
+   "cat": "Окружение",
+   "label": "CUT THE WEIGHT.",
+   "title": "Dead Weight",
+   "hook": "Герой тянется к свету «PEACE», цепи держат его у гирь FAKE FRIENDS, DRAMA, ENVY.",
+   "pain": "Голоса: «DON'T LEAVE US», «YOU CHANGED». Он падает на колени.",
+   "drop": "Удар бита — цепи лопаются со вспышками одна за другой.",
+   "win": "Подъём к свету. Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "FAKE FRIENDS",
+     "DRAMA",
+     "ENVY"
+    ],
+    "goal": "PEACE",
+    "words": [
+     "DON'T LEAVE US",
+     "YOU CHANGED"
+    ],
+    "end": "CUT THE WEIGHT. RISE."
+   }
+  },
+  {
+   "n": 74,
+   "cat": "Окружение",
+   "label": "NO WAY BACK.",
+   "title": "Burn the Old Bridge",
+   "hook": "Развилка: табличка «OLD LIFE» и лестница «NEW LIFE». Старые друзья идут налево.",
+   "pain": "Старые друзья: «COME BACK», «YOU'LL MISS US».",
+   "drop": "Старая дорога обрывается в темноту. Удар бита — он поднимается.",
+   "win": "Склейка: вершина новой жизни над облаками.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "OLD LIFE",
+    "sign_r": "NEW LIFE",
+    "words": [
+     "COME BACK",
+     "YOU'LL MISS US"
+    ],
+    "end": "SOME BRIDGES ARE MEANT TO BURN."
+   }
+  },
+  {
+   "n": 75,
+   "cat": "Окружение",
+   "label": "THE MENTOR.",
+   "title": "Someone Held the Lantern",
+   "hook": "Тьма. Герой на коленях, искры гаснут одна за другой.",
+   "pain": "Из темноты: «YOU'RE LOST», «GIVE UP».",
+   "drop": "Удар бита — пламя «MENTOR» в его руке.",
+   "win": "Он поднимает огонь, другие подходят и зажигают свои огни.",
+   "render": {
+    "tpl": "light",
+    "flame": "MENTOR",
+    "words": [
+     "YOU'RE LOST",
+     "GIVE UP"
+    ],
+    "end": "FIND YOUR LIGHT. THEN BE IT."
+   }
+  },
+  {
+   "n": 76,
+   "cat": "Окружение",
+   "label": "REAL ONES.",
+   "title": "Who Pulled You Up",
+   "hook": "Стена «THE CLIMB». Внизу толпа.",
+   "pain": "«HE'S GONNA FALL», «LET HIM GO». Он срывается дважды.",
+   "drop": "Удар бита — подъём, загораются золотые зацепки.",
+   "win": "Флаг наверху. Он становится на колено и протягивает руку тому, кто лезет следом.",
+   "render": {
+    "tpl": "wall",
+    "obj": "THE CLIMB",
+    "reach": true,
+    "words": [
+     "HE'S GONNA FALL",
+     "LET HIM GO"
+    ],
+    "end": "REAL ONES PULL YOU UP."
+   }
+  },
+  {
+   "n": 77,
+   "cat": "Окружение",
+   "label": "WHO STAYED?",
+   "title": "When He Fell, They Left",
+   "hook": "Ночной забег. Трибуны кричат герою, он бежит рядом с CLOUT, FAME и HYPE.",
+   "pain": "Он падает на 22-м километре. «HE'S FINISHED», «UNFOLLOW».",
+   "drop": "Удар бита — тренировки в пустоте: дождь, снег, закат.",
+   "win": "Реванш и победа. Трибуны вернулись: «WE KNEW IT!».",
+   "render": {
+    "tpl": "race",
+    "mode": "comeback",
+    "hero": "YOU",
+    "rivals": [
+     "CLOUT",
+     "FAME",
+     "HYPE"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42,
+     22
+    ],
+    "words": [
+     "HE'S FINISHED",
+     "UNFOLLOW"
+    ],
+    "after": [
+     "WE KNEW IT!"
+    ],
+    "end": "REMEMBER WHO STAYED."
+   }
+  },
+  {
+   "n": 78,
+   "cat": "Окружение",
+   "label": "NO IS A FULL SENTENCE.",
+   "title": "Protect Your Energy",
+   "hook": "Весы «PLEASING / BOUNDARIES». Камни YES TO ALL, FAVORS, GUILT.",
+   "pain": "Герой кладёт золото «NO». Весы не двигаются. «SELFISH».",
+   "drop": "Бит: каждый день новое золото, табло считает дни.",
+   "win": "Чаша BOUNDARIES перевешивает, камни YES TO ALL, FAVORS, GUILT падают.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "PLEASING",
+    "side_r": "BOUNDARIES",
+    "stones": [
+     "YES TO ALL",
+     "FAVORS",
+     "GUILT"
+    ],
+    "gold": "NO",
+    "words": [
+     "SELFISH"
+    ],
+    "end": "PROTECT YOUR ENERGY."
+   }
+  },
+  {
+   "n": 79,
+   "cat": "Окружение",
+   "label": "BE THE LIGHT.",
+   "title": "The Lighthouse",
+   "hook": "Шторм, полная темнота, серые фигуры бродят потерянные.",
+   "pain": "«NO ONE WILL HELP», «IT'S HOPELESS». Его искры гаснут.",
+   "drop": "Удар бита — пламя «HOPE», он поднимает его высоко.",
+   "win": "Все находят дорогу к нему и зажигают свои огни.",
+   "render": {
+    "tpl": "light",
+    "flame": "HOPE",
+    "words": [
+     "NO ONE WILL HELP",
+     "IT'S HOPELESS"
+    ],
+    "end": "BE WHAT YOU NEEDED."
+   }
+  },
+  {
+   "n": 80,
+   "cat": "Окружение",
+   "label": "MAKE THEM PROUD.",
+   "title": "They Carried You",
+   "hook": "Герой строит дом для родителей, они смотрят рядом.",
+   "pain": "Они поддерживают: «WE BELIEVE IN YOU», «KEEP GOING».",
+   "drop": "Бит: годы стройки, сезоны сменяются, табло летит к «DAY 1500».",
+   "win": "Башня-дом стоит, родители наверху вместе с ним.",
+   "render": {
+    "tpl": "tower",
+    "words_kind": "kind",
+    "counter": [
+     "DAY",
+     1,
+     1500
+    ],
+    "words": [
+     "WE BELIEVE IN YOU",
+     "KEEP GOING"
+    ],
+    "after": [
+     "WE'RE PROUD"
+    ],
+    "end": "MAKE THEM PROUD."
+   }
+  },
+  {
+   "n": 81,
+   "cat": "Действие",
+   "label": "PLANS DON'T BUILD.",
+   "title": "A Mountain of Plans",
+   "hook": "Весы «PLANS / ACTION». Камни PLANS, IDEAS, SOMEDAY.",
+   "pain": "Герой кладёт золото «ONE ACTION». «THAT'S IT?».",
+   "drop": "Бит: на каждую долю новое действие, новый самородок.",
+   "win": "Золото перевешивает, PLANS, IDEAS, SOMEDAY скатываются на землю.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "PLANS",
+    "side_r": "ACTION",
+    "stones": [
+     "PLANS",
+     "IDEAS",
+     "SOMEDAY"
+    ],
+    "gold": "ONE ACTION",
+    "words": [
+     "THAT'S IT?"
+    ],
+    "end": "A PLAN WITHOUT ACTION IS A WISH."
+   }
+  },
+  {
+   "n": 82,
+   "cat": "Действие",
+   "label": "LESS TALK.",
+   "title": "Talkers vs Doers",
+   "hook": "Развилка: табличка «TALK» налево, лестница «WORK» направо.",
+   "pain": "Толпа уходит обсуждать: «LET'S DISCUSS», «NOT NOW». Он поднимается.",
+   "drop": "Их дорога обрывается. Удар бита — он поднимается быстрее.",
+   "win": "Склейка: вершина над облаками.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "TALK",
+    "sign_r": "WORK",
+    "words": [
+     "LET'S DISCUSS",
+     "NOT NOW"
+    ],
+    "end": "LESS TALK. MORE WORK."
+   }
+  },
+  {
+   "n": 83,
+   "cat": "Действие",
+   "label": "NO PERMISSION NEEDED.",
+   "title": "He Waited for Permission",
+   "hook": "Герой тянется к свету «START», цепи PERMISSION, APPROVAL и PERFECT TIME держат его.",
+   "pain": "Голоса: «WAIT FOR A SIGN», «NOT YET». Он падает на колени.",
+   "drop": "Удар бита — рвёт цепи одну за другой.",
+   "win": "Бег к свету. Финал: вершина.",
+   "render": {
+    "tpl": "chains",
+    "weights": [
+     "PERMISSION",
+     "APPROVAL",
+     "PERFECT TIME"
+    ],
+    "goal": "START",
+    "words": [
+     "WAIT FOR A SIGN",
+     "NOT YET"
+    ],
+    "end": "NOBODY IS COMING TO UNLOCK YOU."
+   }
+  },
+  {
+   "n": 84,
+   "cat": "Действие",
+   "label": "PRACTICE BEATS TALENT.",
+   "title": "Talent Took a Nap",
+   "hook": "Старт: TALENT убегает далеко вперёд, герой PRACTICE бежит ровно.",
+   "pain": "TALENT исчез впереди. С трибун: «NO TALENT», «GIVE UP».",
+   "drop": "TALENT садится отдохнуть. Герой проходит мимо.",
+   "win": "Финишная арка, «FINISH 1ST». PRACTICE поднимает руки.",
+   "render": {
+    "tpl": "race",
+    "mode": "tortoise",
+    "hero": "PRACTICE",
+    "rivals": [
+     "TALENT"
+    ],
+    "counter": [
+     "KM",
+     0,
+     42
+    ],
+    "words": [
+     "NO TALENT",
+     "GIVE UP"
+    ],
+    "end": "PRACTICE BEATS TALENT THAT SLEEPS."
+   }
+  },
+  {
+   "n": 85,
+   "cat": "Действие",
+   "label": "YOU REAP WHAT YOU SOW.",
+   "title": "Two Fields",
+   "hook": "Герой сажает семя «WORK», соседи сажают быстрые цветы «PARTY».",
+   "pain": "Цветы соседей распускаются сразу, они смеются: «BORING», «ENJOY LIFE». Сезоны идут.",
+   "drop": "Удар бита — из земли поднимается ствол, ветви раскрываются.",
+   "win": "Золотое дерево, а цветы соседей поникли.",
+   "render": {
+    "tpl": "seed",
+    "seed": "WORK",
+    "quick": "PARTY",
+    "counter": [
+     "SEASON",
+     1,
+     8
+    ],
+    "words": [
+     "BORING",
+     "ENJOY LIFE"
+    ],
+    "end": "WHAT YOU PLANT TODAY FEEDS TOMORROW."
+   }
+  },
+  {
+   "n": 86,
+   "cat": "Действие",
+   "label": "ONE MORE REP.",
+   "title": "The 100th Rep",
+   "hook": "Огромная глыба «LIMIT». Табло «REPS 1». Герой бьёт молотом.",
+   "pain": "Голоса: «ENOUGH», «YOU'RE DONE». Он опускается на колено.",
+   "drop": "Удар бита — встаёт, удары в такт, по глыбе бегут золотые трещины.",
+   "win": "Сотый удар — глыба разлетается, за ней рассвет.",
+   "render": {
+    "tpl": "hits",
+    "obj": "LIMIT",
+    "counter": [
+     "REPS",
+     1,
+     100
+    ],
+    "tool": "hammer",
+    "words": [
+     "ENOUGH",
+     "YOU'RE DONE"
+    ],
+    "end": "GROWTH STARTS AT 'I CAN'T'."
+   }
+  },
+  {
+   "n": 87,
+   "cat": "Действие",
+   "label": "THREE FEET FROM GOLD.",
+   "title": "He Almost Quit",
+   "hook": "Шахта: скала «ROCK». Табло «SWINGS». Герой бьёт киркой.",
+   "pain": "Ни трещины. Голоса: «THERE'S NOTHING THERE», «QUIT».",
+   "drop": "Удар бита — удары в такт, золотые трещины бегут по камню.",
+   "win": "Скала раскалывается, за ней сияет золото.",
+   "render": {
+    "tpl": "hits",
+    "obj": "ROCK",
+    "counter": [
+     "SWINGS",
+     1,
+     5000
+    ],
+    "tool": "pickaxe",
+    "words": [
+     "THERE'S NOTHING THERE",
+     "QUIT"
+    ],
+    "end": "DON'T QUIT ONE SWING BEFORE GOLD."
+   }
+  },
+  {
+   "n": 88,
+   "cat": "Действие",
+   "label": "BE BAD FIRST.",
+   "title": "1000 Ugly Attempts",
+   "hook": "Кривой первый кирпич. Табло «ATTEMPT 1». Прохожие останавливаются.",
+   "pain": "«TRASH», «CRINGE», «GIVE UP». Стена растёт медленно, он садится под дождём.",
+   "drop": "Удар бита — попытка за попыткой, сезоны летят, табло мчится к «ATTEMPT 1000».",
+   "win": "Камера отъезжает: башня выше города. Снизу: «TEACH ME!».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "ATTEMPT",
+     1,
+     1000
+    ],
+    "words": [
+     "TRASH",
+     "CRINGE",
+     "GIVE UP"
+    ],
+    "after": [
+     "TEACH ME!"
+    ],
+    "end": "EVERY MASTER WAS A BEGINNER."
+   }
+  },
+  {
+   "n": 89,
+   "cat": "Действие",
+   "label": "DONE > PERFECT.",
+   "title": "Perfect Never Shipped",
+   "hook": "Развилка: табличка «PERFECT» и лестница «DONE».",
+   "pain": "Толпа стоит и ждёт идеала: «NOT READY», «WAIT». Он поднимается как есть.",
+   "drop": "Их дорога тонет в тумане. Удар бита — он поднимается.",
+   "win": "Склейка: вершина над облаками.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "PERFECT",
+    "sign_r": "DONE",
+    "words": [
+     "NOT READY",
+     "WAIT"
+    ],
+    "end": "DONE IS BETTER THAN PERFECT."
+   }
+  },
+  {
+   "n": 90,
+   "cat": "Действие",
+   "label": "DO WHAT YOU SAID.",
+   "title": "Promises Weigh Nothing",
+   "hook": "Весы «PROMISES / DONE». Камни I WILL, SOON, TRUST ME.",
+   "pain": "Герой кладёт золото «DONE». Смех: «SHOW-OFF».",
+   "drop": "Бит: каждое сделанное дело — новый самородок, табло считает дни.",
+   "win": "Чаша DONE перевешивает, камни I WILL, SOON, TRUST ME падают на землю.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "PROMISES",
+    "side_r": "DONE",
+    "stones": [
+     "I WILL",
+     "SOON",
+     "TRUST ME"
+    ],
+    "gold": "DONE",
+    "words": [
+     "SHOW-OFF"
+    ],
+    "end": "WORDS WEIGH NOTHING."
+   }
+  },
+  {
+   "n": 91,
+   "cat": "Время",
+   "label": "YOUR TIME IS BURNING.",
+   "title": "The Last Candle",
+   "hook": "Огромные песочные часы. Герой сидит с телефоном, табло «AGE 20».",
+   "pain": "Песок сыплется. Голоса: «LATER», «YOU HAVE TIME». Табло «AGE 35», герой сереет.",
+   "drop": "Он встаёт, бросает телефон и переворачивает часы.",
+   "win": "Табло «DAY 1», рывок сквозь сезоны. Финал: вершина на рассвете.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "AGE",
+     20,
+     35
+    ],
+    "words": [
+     "LATER",
+     "YOU HAVE TIME"
+    ],
+    "reset": "DAY 1",
+    "end": "YOUR TIME IS BURNING."
+   }
+  },
+  {
+   "n": 92,
+   "cat": "Время",
+   "label": "SOMEDAY.",
+   "title": "Someday Is Not a Day",
+   "hook": "Огромные песочные часы. Герой сидит с телефоном, табло «DAYS 1».",
+   "pain": "Голоса: «SOMEDAY», «WHEN I'M READY». Табло доходит до 3650.",
+   "drop": "Он встаёт и переворачивает часы.",
+   "win": "Табло «DAY 1», бег сквозь сезоны. Финал: вершина.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "DAYS",
+     1,
+     3650
+    ],
+    "words": [
+     "SOMEDAY",
+     "WHEN I'M READY"
+    ],
+    "reset": "DAY 1",
+    "end": "SOMEDAY IS NOT A DAY OF THE WEEK."
+   }
+  },
+  {
+   "n": 93,
+   "cat": "Время",
+   "label": "OLDER YOU.",
+   "title": "Talk to Your Future Self",
+   "hook": "Тёмная комната. На стене огромная тень «REGRET» с красными глазами.",
+   "pain": "Шёпот: «TOO LATE», «YOU WASTED IT». Он садится на пол.",
+   "drop": "Удар бита — шаг вперёд, тень сжимается.",
+   "win": "Остаётся маленькая фигурка «A CHOICE». Он проходит мимо к свету.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "REGRET",
+    "reveal": "A CHOICE",
+    "words": [
+     "TOO LATE",
+     "YOU WASTED IT"
+    ],
+    "end": "BE THE PERSON YOUR OLD SELF THANKS."
+   }
+  },
+  {
+   "n": 94,
+   "cat": "Время",
+   "label": "NO PERFECT MOMENT.",
+   "title": "Waiting for the Right Time",
+   "hook": "Тёмная комната. На стене огромная тень «THE RIGHT TIME».",
+   "pain": "Шёпот: «NOT YET», «WAIT A BIT». Он ждёт и садится на пол.",
+   "drop": "Удар бита — шаг навстречу, тень сжимается.",
+   "win": "Остаётся маленькая фигурка «NOW». Он идёт к свету.",
+   "render": {
+    "tpl": "shadow",
+    "obj": "THE RIGHT TIME",
+    "reveal": "NOW",
+    "words": [
+     "NOT YET",
+     "WAIT A BIT"
+    ],
+    "end": "THERE IS NO PERFECT MOMENT."
+   }
+  },
+  {
+   "n": 95,
+   "cat": "Время",
+   "label": "TEN YEARS FROM NOW.",
+   "title": "Same Habits, Same Life",
+   "hook": "Развилка: табличка «SAME HABITS» и лестница «NEW HABITS».",
+   "pain": "Толпа идёт по старой дороге: «WHY CHANGE?», «IT'S FINE». Он поднимается.",
+   "drop": "Старая дорога обрывается. Удар бита — он поднимается быстрее.",
+   "win": "Склейка: вершина через десять лет, над облаками.",
+   "render": {
+    "tpl": "paths",
+    "sign_l": "SAME HABITS",
+    "sign_r": "NEW HABITS",
+    "words": [
+     "WHY CHANGE?",
+     "IT'S FINE"
+    ],
+    "end": "TEN YEARS FROM NOW STARTS NOW."
+   }
+  },
+  {
+   "n": 96,
+   "cat": "Время",
+   "label": "WHAT WILL YOU LEAVE?",
+   "title": "Footprints vs Stone",
+   "hook": "Герой кладёт первый камень. Табло «DAY 1».",
+   "pain": "Прохожие: «NOBODY WILL REMEMBER», «WHY?». Он садится под дождём рядом с низкой стеной.",
+   "drop": "Удар бита — годы летят, сезоны сменяются, башня растёт.",
+   "win": "Камера отъезжает: башня над городом. Снизу: «WHO BUILT THIS?».",
+   "render": {
+    "tpl": "tower",
+    "counter": [
+     "DAY",
+     1,
+     5000
+    ],
+    "words": [
+     "NOBODY WILL REMEMBER",
+     "WHY?"
+    ],
+    "after": [
+     "WHO BUILT THIS?"
+    ],
+    "end": "BUILD SOMETHING THAT OUTLIVES YOU."
+   }
+  },
+  {
+   "n": 97,
+   "cat": "Время",
+   "label": "REMEMBER WHY.",
+   "title": "The Spark You Forgot",
+   "hook": "Полная тьма. В руке героя гаснет последняя искра.",
+   "pain": "Из темноты: «QUIT», «IT'S OVER».",
+   "drop": "Удар бита — пламя «WHY» вспыхивает снова.",
+   "win": "Свет расходится, все вокруг зажигают свои огни.",
+   "render": {
+    "tpl": "light",
+    "flame": "WHY",
+    "words": [
+     "QUIT",
+     "IT'S OVER"
+    ],
+    "end": "REMEMBER WHY YOU STARTED."
+   }
+  },
+  {
+   "n": 98,
+   "cat": "Время",
+   "label": "DON'T DIE WITH IT.",
+   "title": "The Graveyard of Dreams",
+   "hook": "Яма. Серые UNWRITTEN BOOK, UNSTARTED BUSINESS, UNSAID WORDS.",
+   "pain": "Они тянут его вниз: «STAY», «IT'S TOO LATE».",
+   "drop": "Удар бита — он вырывается и лезет.",
+   "win": "Наверху, на тёплом свету, он поднимает руки.",
+   "render": {
+    "tpl": "crowd",
+    "pullers": [
+     "UNWRITTEN BOOK",
+     "UNSTARTED BUSINESS",
+     "UNSAID WORDS"
+    ],
+    "words": [
+     "STAY",
+     "IT'S TOO LATE"
+    ],
+    "end": "DON'T DIE WITH YOUR DREAM INSIDE."
+   }
+  },
+  {
+   "n": 99,
+   "cat": "Время",
+   "label": "REGRET WEIGHS MORE.",
+   "title": "Ounces or Tons",
+   "hook": "Весы «REGRET / DISCIPLINE». Серый бросает на левую чашу огромный камень «REGRET».",
+   "pain": "Герой кладёт на правую чашу золотую песчинку «DISCIPLINE». Смех: «USELESS».",
+   "drop": "Бит: каждый день новая песчинка, табло считает дни.",
+   "win": "Золото перевешивает, валун REGRET скатывается с чаши.",
+   "render": {
+    "tpl": "scales",
+    "side_l": "REGRET",
+    "side_r": "DISCIPLINE",
+    "stones": [
+     "REGRET"
+    ],
+    "gold": "DISCIPLINE",
+    "words": [
+     "USELESS"
+    ],
+    "end": "PAY DISCIPLINE NOW. OR REGRET LATER."
+   }
+  },
+  {
+   "n": 100,
+   "cat": "Время",
+   "label": "DAY ONE.",
+   "title": "Day One or One Day",
+   "hook": "Огромные песочные часы. Герой сидит с телефоном, табло «ONE DAY 1».",
+   "pain": "Голоса: «ONE DAY», «MAYBE NEXT YEAR». Песок почти кончился.",
+   "drop": "Он встаёт и переворачивает часы.",
+   "win": "Табло «DAY 1». Этот кадр переходит в сценарий №1 — серию можно закольцевать.",
+   "render": {
+    "tpl": "clock",
+    "counter": [
+     "ONE DAY",
+     1,
+     999
+    ],
+    "words": [
+     "ONE DAY",
+     "MAYBE NEXT YEAR"
+    ],
+    "reset": "DAY 1",
+    "end": "DAY ONE OR ONE DAY. YOU DECIDE."
+   }
+  }
+ ]
+}

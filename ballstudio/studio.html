@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>3D Шарики</title><style>@font-face{font-family:InterB;src:url(../fonts/Inter-Black.otf)}html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+"use strict";
+const QP = new URLSearchParams(location.search); const W = +(QP.get("w") || 720), H = +(QP.get("h") || 1280), FPS = 30;
+document.getElementById("c").width = W; document.getElementById("c").height = H;
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', {antialias: true, preserveDrawingBuffer: true});
+
+// ------------------------------------------------------------------ math
+const M = {
+  persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2); return [t / a,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; },
+  mul(a, b) { const r = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j] * b[i*4+k]; r[i*4+j] = s; } return r; },
+  look(e, c, u) { let z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1]; },
+  inv(m) { const inv = new Array(16);
+    inv[0]=m[5]*m[10]*m[15]-m[5]*m[11]*m[14]-m[9]*m[6]*m[15]+m[9]*m[7]*m[14]+m[13]*m[6]*m[11]-m[13]*m[7]*m[10];
+    inv[4]=-m[4]*m[10]*m[15]+m[4]*m[11]*m[14]+m[8]*m[6]*m[15]-m[8]*m[7]*m[14]-m[12]*m[6]*m[11]+m[12]*m[7]*m[10];
+    inv[8]=m[4]*m[9]*m[15]-m[4]*m[11]*m[13]-m[8]*m[5]*m[15]+m[8]*m[7]*m[13]+m[12]*m[5]*m[11]-m[12]*m[7]*m[9];
+    inv[12]=-m[4]*m[9]*m[14]+m[4]*m[10]*m[13]+m[8]*m[5]*m[14]-m[8]*m[6]*m[13]-m[12]*m[5]*m[10]+m[12]*m[6]*m[9];
+    inv[1]=-m[1]*m[10]*m[15]+m[1]*m[11]*m[14]+m[9]*m[2]*m[15]-m[9]*m[3]*m[14]-m[13]*m[2]*m[11]+m[13]*m[3]*m[10];
+    inv[5]=m[0]*m[10]*m[15]-m[0]*m[11]*m[14]-m[8]*m[2]*m[15]+m[8]*m[3]*m[14]+m[12]*m[2]*m[11]-m[12]*m[3]*m[10];
+    inv[9]=-m[0]*m[9]*m[15]+m[0]*m[11]*m[13]+m[8]*m[1]*m[15]-m[8]*m[3]*m[13]-m[12]*m[1]*m[11]+m[12]*m[3]*m[9];
+    inv[13]=m[0]*m[9]*m[14]-m[0]*m[10]*m[13]-m[8]*m[1]*m[14]+m[8]*m[2]*m[13]+m[12]*m[1]*m[10]-m[12]*m[2]*m[9];
+    inv[2]=m[1]*m[6]*m[15]-m[1]*m[7]*m[14]-m[5]*m[2]*m[15]+m[5]*m[3]*m[14]+m[13]*m[2]*m[7]-m[13]*m[3]*m[6];
+    inv[6]=-m[0]*m[6]*m[15]+m[0]*m[7]*m[14]+m[4]*m[2]*m[15]-m[4]*m[3]*m[14]-m[12]*m[2]*m[7]+m[12]*m[3]*m[6];
+    inv[10]=m[0]*m[5]*m[15]-m[0]*m[7]*m[13]-m[4]*m[1]*m[15]+m[4]*m[3]*m[13]+m[12]*m[1]*m[7]-m[12]*m[3]*m[5];
+    inv[14]=-m[0]*m[5]*m[14]+m[0]*m[6]*m[13]+m[4]*m[1]*m[14]-m[4]*m[2]*m[13]-m[12]*m[1]*m[6]+m[12]*m[2]*m[5];
+    inv[3]=-m[1]*m[6]*m[11]+m[1]*m[7]*m[10]+m[5]*m[2]*m[11]-m[5]*m[3]*m[10]-m[9]*m[2]*m[7]+m[9]*m[3]*m[6];
+    inv[7]=m[0]*m[6]*m[11]-m[0]*m[7]*m[10]-m[4]*m[2]*m[11]+m[4]*m[3]*m[10]+m[8]*m[2]*m[7]-m[8]*m[3]*m[6];
+    inv[11]=-m[0]*m[5]*m[11]+m[0]*m[7]*m[9]+m[4]*m[1]*m[11]-m[4]*m[3]*m[9]-m[8]*m[1]*m[7]+m[8]*m[3]*m[5];
+    inv[15]=m[0]*m[5]*m[10]-m[0]*m[6]*m[9]-m[4]*m[1]*m[10]+m[4]*m[2]*m[9]+m[8]*m[1]*m[6]-m[8]*m[2]*m[5];
+    let d = m[0]*inv[0]+m[1]*inv[4]+m[2]*inv[8]+m[3]*inv[12]; d = 1/d; return inv.map(v => v*d); },
+  // T * Ry(yaw) * Rx(pitch) * Rz(roll) * S
+  trs(p, yaw, pitch, roll, s) {
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch), cr=Math.cos(roll), sr=Math.sin(roll);
+    const Ry=[cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1], Rx=[1,0,0,0, 0,cp,sp,0, 0,-sp,cp,0, 0,0,0,1], Rz=[cr,sr,0,0, -sr,cr,0,0, 0,0,1,0, 0,0,0,1];
+    const S=[s[0],0,0,0, 0,s[1],0,0, 0,0,s[2],0, 0,0,0,1], T=[1,0,0,0, 0,1,0,0, 0,0,1,0, p[0],p[1],p[2],1];
+    return M.mul(T, M.mul(Ry, M.mul(Rx, M.mul(Rz, S)))); },
+  nrm(m) { const i = M.inv(m); return [i[0],i[4],i[8], i[1],i[5],i[9], i[2],i[6],i[10]]; }
+};
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]} function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]} function norm(a){const l=Math.hypot(...a);return a.map(v=>v/l)}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t, sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const eOut=t=>1-Math.pow(1-clamp(t,0,1),3), eIn=t=>Math.pow(clamp(t,0,1),2), eIO=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+
+// ------------------------------------------------------------------ gl helpers
+function sh(type, src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)+"\n"+src.slice(0,200));return s}
+function prog(vs, fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name)}return {p,u}}
+function mesh(pos, nor, uv, idx){const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  [[pos,3],[nor,3],[uv,2]].forEach(([d,k],i)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,0,0)});
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);gl.bindVertexArray(null);return {vao,n:idx.length}}
+function sphere(nu, nv){const P=[],N=[],U=[],I=[];for(let j=0;j<=nv;j++){const v=j/nv,th=v*Math.PI;for(let i=0;i<=nu;i++){const u=i/nu,ph=(u-0.5)*2*Math.PI;
+  const x=Math.sin(th)*Math.sin(ph),y=Math.cos(th),z=Math.sin(th)*Math.cos(ph);P.push(x,y,z);N.push(x,y,z);U.push(u,v)}}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,b,a+1,b,b+1,a+1)}return mesh(P,N,U,I)}
+function cylinder(n){const P=[],N=[],U=[],I=[];for(let j=0;j<=1;j++)for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,x=Math.sin(a),z=Math.cos(a);P.push(x,-j,z);N.push(-x,0,-z);U.push(i/n,j)}
+  for(let i=0;i<n;i++){const a=i,b=i+n+1;I.push(a,b,a+1,b,b+1,a+1)}return mesh(P,N,U,I)}
+function disc(n){const P=[0,0,0],N=[0,1,0],U=[.5,.5],I=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;P.push(Math.sin(a),0,Math.cos(a));N.push(0,1,0);U.push(.5+.5*Math.sin(a),.5+.5*Math.cos(a))}
+  for(let i=1;i<=n;i++)I.push(0,i,i+1);return mesh(P,N,U,I)}
+function cube(){const P=[],N=[],U=[],I=[];const F=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+  for(const n of F){const a=n[0]?[0,1,0]:[1,0,0], b=cross(n,a), k=P.length/3; for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(n[0]+a[0]*i+b[0]*j,n[1]+a[1]*i+b[1]*j,n[2]+a[2]*i+b[2]*j);N.push(...n);U.push((i+1)/2,(j+1)/2)} I.push(k,k+1,k+2,k,k+2,k+3)}
+  return mesh(P,N,U,I)}
+function quad(){return mesh([-1,0,-1, 1,0,-1, 1,0,1, -1,0,1],[0,1,0,0,1,0,0,1,0,0,1,0],[0,0,1,0,1,1,0,1],[0,2,1,0,3,2])}
+
+// ------------------------------------------------------------------ world constants
+const HOLE = {x: 0, z: 0, r: 0.5};
+const WZ = -3.5, WT = 0.5, WF = WZ + WT/2, WHt = 3.2, DX = 2.85, DW = 0.8, DH = 1.05, SY = 2.25;
+function roadX(z){ return z < -18 ? -0.0035 * (z + 18) * (z + 18) : 0; }
+const SUN = norm([-0.45, 0.85, 0.55]);
+
+// ------------------------------------------------------------------ shaders
+const NOISE = `
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}`;
+const FOG = `
+vec3 skyCol(vec3 d){float e=clamp(d.y,0.,1.);return mix(vec3(.86,.91,.95),vec3(.42,.63,.88),pow(e,.55));}
+vec3 fogit(vec3 c, vec3 wp, vec3 cam){float d=length(wp-cam);float f=1.-exp(-max(d-16.,0.)*.02);return mix(c,vec3(.6,.79,1.0),clamp(f,0.,.9));}`;
+
+const skyP = prog(`#version 300 es
+layout(location=0) in vec3 a; out vec2 v; void main(){v=a.xz;gl_Position=vec4(a.x,a.z,0.9999,1.);}`,
+`#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform mat4 iVP; uniform vec3 cam, skyTint; uniform float skyGray;
+${NOISE}${FOG}
+void main(){ vec4 p=iVP*vec4(v,1.,1.); vec3 d=normalize(p.xyz/p.w-cam);
+  float el=asin(clamp(d.y,-1.,1.)), az=atan(d.x,-d.z);
+  vec3 hor=vec3(.70,.85,1.0), zen=vec3(.18,.45,.93), low=vec3(.36,.58,.95);
+  vec3 c = el>0. ? mix(hor,zen,pow(clamp(el/1.2,0.,1.),.6)) : mix(hor,low,pow(clamp(-el/1.3,0.,1.),.5));
+  float cl=fbm(vec2(az*4.,el*9.)+3.); c=mix(c,vec3(1.),smoothstep(.58,.8,cl)*smoothstep(.45,.0,abs(el))*.5);
+  c=mix(c,vec3(.6,.64,.68),skyGray)*skyTint; o=vec4(c,1.); }`);
+
+const groundP = prog(`#version 300 es
+layout(location=0) in vec3 a; uniform mat4 VP; out vec3 wp; void main(){wp=vec3(a.x*120.,0.,a.z*120.-90.);gl_Position=VP*vec4(wp,1.);}`,
+`#version 300 es
+precision highp float; in vec3 wp; out vec4 o; uniform vec3 cam; uniform vec3 hole; uniform vec3 sun; uniform float roadOn;
+${NOISE}${FOG}
+float roadX(float z){return 0.;}
+void main(){ vec2 hp=wp.xz-hole.xy; float hd=length(hp); if(hd<hole.z) discard;
+  float rx=wp.x-roadX(wp.z); float ax=abs(rx);
+  float n=fbm(wp.xz*.6), n2=fbm(wp.xz*3.1);
+  vec3 grass=mix(vec3(.30,.58,.18),vec3(.47,.71,.26),n); grass*=.85+.3*n2; grass=mix(grass,vec3(.36,.62,.2),smoothstep(.4,.6,fbm(wp.xz*.08)));
+  vec3 c=grass;
+  float roadW=2.25;
+  if(roadOn>0.5 && ax<roadW+.35){ vec3 sh=mix(vec3(.55,.53,.45),vec3(.42,.47,.3),n2); c=mix(c,sh,smoothstep(roadW+.35,roadW+.15,ax)); }
+  if(roadOn>0.5 && ax<roadW){ vec3 asp=vec3(.40,.41,.43)*(.88+.22*n2)+.04*(h21(floor(wp.xz*40.))-.5);
+    float edge=step(roadW-.2,ax)*step(ax,roadW-.08);
+    float dash=step(ax,.07)*step(.5,fract(wp.z/4.));
+    asp=mix(asp,vec3(.93),max(edge,dash)*.92);
+    c=asp; }
+  // трещины и земля вокруг ямы
+  float ring=smoothstep(hole.z+.55,hole.z,hd);
+  float crack=smoothstep(.04,.0,abs(fbm(vec2(atan(hp.y,hp.x)*6.,hd*2.))-.5))*smoothstep(hole.z+1.6,hole.z+.2,hd);
+  c=mix(c,vec3(.36,.27,.18)*(.8+.3*n2),ring); c*=1.-crack*.45; c*=mix(1.,.55,smoothstep(hole.z+.18,hole.z,hd));
+  float lam=max(dot(vec3(0,1,0),sun),0.); c*= .55+.55*lam;
+  o=vec4(fogit(c,wp,cam),1.); }`);
+
+const objP = prog(`#version 300 es
+layout(location=0) in vec3 a; layout(location=1) in vec3 nn; layout(location=2) in vec2 uv;
+uniform mat4 VP, Mo; uniform mat3 Nm; out vec3 wp; out vec3 n; out vec2 t; out vec3 lp;
+void main(){ vec4 w=Mo*vec4(a,1.); wp=w.xyz; n=normalize(Nm*nn); t=uv; lp=a; gl_Position=VP*w; }`,
+`#version 300 es
+precision highp float; in vec3 wp; in vec3 n; in vec2 t; in vec3 lp; out vec4 o;
+uniform vec3 cam, sun, col, ambT, plPos, plCol, rimDir, rimCol; uniform int mode; uniform sampler2D tex; uniform float shin, rough, holeTop, holeOn, plOn, sunK, alphaU, pitK; uniform vec3 hole;
+${NOISE}${FOG}
+void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; vec3 V=normalize(cam-wp);
+  vec3 base=col; float aOut=1.;
+  if(mode==1){ base=texture(tex,t).rgb; }
+  if(mode==11){ vec4 tx=texture(tex,t); aOut=tx.a*alphaU; base=tx.rgb; }
+  if(mode==2){ base=col*(.8+.35*fbm(wp.xz*2.+wp.y*3.)); }
+  if(mode==3){ // стенка ямы
+    float d=clamp(-wp.y/pitK,0.,1.); float lay=fbm(vec2(atan(wp.x-hole.x,wp.z-hole.y)*8.,wp.y*3.));
+    base=mix(vec3(.45,.33,.22),vec3(.30,.21,.14),lay); base*=mix(1.,.04,pow(d,.75)); base*=smoothstep(-.02,-.35,wp.y)*.55+.45; base*=.75+.4*fbm(vec2(atan(wp.x-hole.x,wp.z-hole.y)*30.,wp.y*9.));
+    o=vec4(fogit(base,wp,cam),1.); return; }
+  if(mode==4){ o=vec4(vec3(.01,.008,.006),1.); return; }
+  if(mode==5){ // кирпичная стена
+    float onF=step(.5,abs(N.z)); float u=onF>.5?wp.x:wp.z; float row=floor(wp.y/.25); float sh=mod(row,2.)*.5;
+    float uu=u/.5+sh; vec2 cell=vec2(floor(uu),row); vec2 f=vec2(fract(uu),fract(wp.y/.25));
+    float mort=max(max(step(f.x,.045),step(.955,f.x)),max(step(f.y,.09),step(.91,f.y)));
+    vec3 br=mix(vec3(.58,.22,.15),vec3(.76,.38,.25),h21(cell))*(.82+.3*fbm(wp.xy*7.+wp.z));
+    base=mix(br,vec3(.8,.77,.72)*(.85+.2*fbm(wp.xy*20.)),mort);
+    if(N.y>.5) base=vec3(.66,.63,.6)*(.85+.25*fbm(wp.xz*6.)); }
+  if(mode==6){ base=col*(.82+.3*fbm(wp.xy*9.+wp.z*3.)); }
+  if(mode==7){ base=col*(.78+.25*sin(wp.y*38.+fbm(wp.xy*4.)*7.)*.5+.2*fbm(wp.xz*10.)); }
+  if(mode==8){ o=vec4(col,1.); return; }
+  if(mode==9){ vec2 q=wp.xy+vec2(wp.z*.6,0.); float n1=fbm(q*.8), n2=fbm(q*3.3+3.), rid=1.-abs(fbm(q*1.6+11.)*2.-1.);
+    base=mix(vec3(.24,.16,.11),vec3(.50,.35,.24),n1)*(.8+.35*n2); base*=.8+.35*pow(rid,3.);
+    float cr=smoothstep(.012,.0,abs(fbm(q*1.25+7.)-.5))*smoothstep(.35,.65,fbm(q*.6+2.)); base*=1.-cr*.4;
+    base*=mix(1.,.55,smoothstep(1.5,4.5,wp.y)); }
+  if(mode==12){ N=normalize(cross(dFdx(wp),dFdy(wp))); if(dot(N,V)<0.) N=-N; base=col*(.82+.3*fbm(wp.xy*3.+wp.z*2.)); }
+  if(mode==10){ float n1=fbm(wp.xz*1.6), n2=fbm(wp.xz*8.); base=mix(vec3(.33,.23,.15),vec3(.50,.36,.24),n1)*(.85+.25*n2); }
+  float lam=max(dot(N,sun),0.); float wrap=max(dot(N,sun)*.6+.4,0.);
+  vec3 amb=mix(vec3(.30,.36,.26),vec3(.62,.72,.86),N.y*.5+.5)*ambT;
+  vec3 c=base*(amb*.75+vec3(1.,.97,.9)*mix(lam,wrap,.35)*.95*sunK);
+  vec3 Hh=normalize(V+sun); c+=vec3(1.)*pow(max(dot(N,Hh),0.),shin)*(1.-rough)*.55*lam*sunK;
+  if(plOn>0.){ vec3 L2=plPos-wp; float d2=length(L2); vec3 l2=L2/d2; float k2=max(dot(N,l2),0.)*.85+.15*(dot(N,l2)*.5+.5); c+=base*plCol*k2*plOn/(1.+d2*d2*.45);
+    vec3 H2=normalize(V+l2); c+=plCol*pow(max(dot(N,H2),0.),shin)*(1.-rough)*.35*plOn/(1.+d2*d2*.45); }
+  c+=base*pow(1.-max(dot(N,V),0.),3.)*.25; c+=rimCol*pow(1.-max(dot(N,V),0.),2.2)*smoothstep(-.15,.55,dot(N,rimDir));
+  if(wp.y<holeTop){ float d=clamp((holeTop-wp.y)/(pitK*1.6),0.,1.); c*=mix(1.,.05,pow(d,.7)); }
+  o=vec4(fogit(c,wp,cam),aOut); }`);
+
+const decP = prog(`#version 300 es
+layout(location=0) in vec3 a; uniform mat4 VP; uniform vec4 d; out vec2 q; out vec3 wp;
+void main(){ q=a.xz; wp=vec3(d.x+a.x*d.z,0.012,d.y+a.z*d.z*.85); gl_Position=VP*vec4(wp,1.); }`,
+`#version 300 es
+precision highp float; in vec2 q; in vec3 wp; out vec4 o; uniform float alpha; uniform vec3 hole;
+void main(){ if(length(wp.xz-hole.xy)<hole.z) discard; float r=length(q); float a=smoothstep(1.,.15,r)*alpha; o=vec4(0.,0.,0.,a); }`);
+
+const ptP = prog(`#version 300 es
+layout(location=0) in vec3 a; layout(location=1) in vec3 b; uniform mat4 VP; uniform vec3 cam; uniform float psK; out vec2 ac;
+void main(){ vec4 c=VP*vec4(a,1.); gl_Position=c; gl_PointSize=clamp(b.x*psK/c.w,1.,1024.); ac=b.yz; }`,
+`#version 300 es
+precision highp float; in vec2 ac; out vec4 o;
+void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; float a=(1.-r)*(1.-r)*ac.x; vec3 cc=ac.y>1.5?mix(vec3(1.,.42,.06),vec3(1.,.88,.45),clamp(ac.y-2.,0.,1.)):mix(vec3(.72,.62,.5),vec3(1.),ac.y); o=vec4(cc,a); }`);
+
+// ------------------------------------------------------------------ meshes
+const mSky = mesh([-1,0,-1, 3,0,-1, -1,0,3],[0,1,0,0,1,0,0,1,0],[0,0,1,0,0,1],[0,1,2]);
+const mCube = cube(), mGround = quad(), mBall = sphere(96, 48), mLow = sphere(20, 12), mCyl = cylinder(64), mDisc = disc(64);
+const ptBuf = [gl.createBuffer(), gl.createBuffer()], ptVao = gl.createVertexArray();
+gl.bindVertexArray(ptVao); ptBuf.forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}); gl.bindVertexArray(null);
+
+// ------------------------------------------------------------------ face textures
+const TS = 2, TW = 1024, TH = 512;
+function makeBallTex(seed, colA, colB, kind){
+  const c = document.createElement('canvas'); c.width = TW*TS; c.height = TH*TS; const x = c.getContext('2d'); x.scale(TS,TS); const R = rnd(seed);
+  x.fillStyle = colA; x.fillRect(0,0,TW,TH);
+  if (kind === 'stone') {
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${R()<.5?0:255},${R()<.5?0:255},${R()<.5?0:255},${0.03+R()*0.05})`; const r=1+R()*5; x.fillRect(R()*TW,R()*TH,r,r); }
+    for (let i = 0; i < 70; i++) { const cx = R()*TW, cy = 40+R()*(TH-80), r = 6 + R()*26;
+      if (Math.abs(cx-512) < 200 && Math.abs(cy-256) < 175) continue;
+      const g = x.createRadialGradient(cx-r*.2,cy-r*.2,r*.1,cx,cy,r); g.addColorStop(0,'rgba(40,40,40,.45)'); g.addColorStop(.75,'rgba(60,60,60,.25)'); g.addColorStop(1,'rgba(230,230,230,.35)');
+      x.fillStyle = g; x.beginPath(); x.ellipse(cx,cy,r*1.15,r,0,0,6.283); x.fill(); }
+  } else {
+    for (let i = 0; i < 9000; i++) { const r = 1 + R()*3; x.fillStyle = R() < .5 ? colB : 'rgba(255,255,255,.18)'; x.globalAlpha = .25 + R()*.35; x.beginPath(); x.arc(R()*TW,R()*TH,r,0,6.283); x.fill(); }
+    x.globalAlpha = 1;
+  }
+  const base = document.createElement('canvas'); base.width = TW*TS; base.height = TH*TS; base.getContext('2d').drawImage(c,0,0);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  return {c, x, base, t, last:''};
+}
+// лицо: f = {eyes:'open'|'x'|'spiral'|'wink'|'squeeze'|'happy', look:[x,y], brow:-1..1 (злые +), mouth:'smile'|'o'|'grin'|'teeth'|'wavy'|'open'|'flat', m:0..1, blink:0..1, sweat:0..1, big:1}
+function drawFace(T, f, s){
+  const key = JSON.stringify(f); if (key === T.last) return; T.last = key;
+  const x = T.x; x.clearRect(0,0,TW,TH); x.drawImage(T.base,0,0,TW,TH);
+  const cx = 512, cy = f.cy || 262, S = s || 1, big = f.big || 1;
+  const ex = 54*S, ey = -40*S, er = 31*S*big, lw = 7*S;
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const side of [-1, 1]) {
+    const X = cx + side*ex, Y = cy + ey;
+    const e = (f.eyes === 'wink' && side === 1) ? 'happy' : f.eyes;
+    x.strokeStyle = '#1b1414'; x.lineWidth = lw;
+    if (e === 'x') { const r = er*.8; x.beginPath(); x.moveTo(X-r,Y-r); x.lineTo(X+r,Y+r); x.moveTo(X+r,Y-r); x.lineTo(X-r,Y+r); x.lineWidth = lw*1.3; x.stroke(); continue; }
+    if (e === 'happy' || e === 'squeeze') { x.lineWidth = lw*1.2; x.beginPath();
+      if (e === 'happy') x.arc(X, Y+er*.35, er*.75, Math.PI*1.12, Math.PI*1.88);
+      else { x.moveTo(X + side*er*.7, Y-er*.5); x.lineTo(X - side*er*.5, Y); x.lineTo(X + side*er*.7, Y+er*.5); }
+      x.stroke(); continue; }
+    const bl = f.blink || 0;
+    x.fillStyle = '#fbfbf7'; x.beginPath(); x.ellipse(X, Y, er*.92, er*(1-bl*.92), 0, 0, 6.283); x.fill(); x.stroke();
+    if (bl < .8) {
+      if (e === 'spiral') { x.lineWidth = lw*.7; x.beginPath(); for (let a = 0; a < 18; a += .2) { const r = a/18*er*.85; x.lineTo(X+Math.cos(a+side)*r, Y+Math.sin(a+side)*r); } x.stroke(); }
+      else { const L = f.look || [0,0]; const pr = er*.46*(f.pupil||1);
+        x.fillStyle = '#141010'; x.beginPath(); x.arc(X+L[0]*er*.42, Y+L[1]*er*.42*(1-bl), pr*(1-bl*.5), 0, 6.283); x.fill();
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(X+L[0]*er*.42+pr*.35, Y+L[1]*er*.42-pr*.4, pr*.32, 0, 6.283); x.fill(); }
+    }
+    if (f.brow !== undefined && f.brow !== null) { const b = f.brow, by = Y - er*1.32; x.lineWidth = lw*1.5; x.beginPath();
+      x.moveTo(X - side*er*.85, by + b*er*.45); x.lineTo(X + side*er*.9, by - b*er*.25); x.stroke(); }
+  }
+  const my = cy + 46*S, mw = 62*S, m = f.m || 0;
+  x.strokeStyle = '#1b1414'; x.lineWidth = lw;
+  const mouth = f.mouth || 'smile';
+  if (mouth === 'smile') { x.beginPath(); x.arc(cx, my-26*S, mw*.75, Math.PI*.18, Math.PI*.82); x.stroke(); }
+  else if (mouth === 'flat') { x.beginPath(); x.moveTo(cx-mw*.45, my); x.lineTo(cx+mw*.45, my); x.stroke(); }
+  else if (mouth === 'wavy') { x.beginPath(); for (let i = 0; i <= 20; i++) { const u = i/20; x.lineTo(cx-mw*.6+u*mw*1.2, my+Math.sin(u*Math.PI*4)*6*S); } x.stroke(); }
+  else if (mouth === 'o' || mouth === 'open' || mouth === 'grin') {
+    const h = mouth === 'o' ? (14 + 40*m)*S : (16 + 34*m)*S, w = mouth === 'o' ? (22 + 14*m)*S : mw*(mouth==='grin'?1.0:.8);
+    const mp = () => { x.beginPath();
+      if (mouth === 'o') x.ellipse(cx, my+6*S, w, h*.6+6*S, 0, 0, 6.283);
+      else { x.moveTo(cx-w, my-6*S); x.quadraticCurveTo(cx, my-12*S, cx+w, my-6*S); x.quadraticCurveTo(cx+w*.9, my+h*1.25, cx, my+h*1.25); x.quadraticCurveTo(cx-w*.9, my+h*1.25, cx-w, my-6*S); } };
+    x.save(); mp();
+    x.fillStyle = '#4a0c10'; x.fill(); x.clip();
+    x.fillStyle = '#e2525e'; x.beginPath(); x.ellipse(cx, my+h*1.25+6*S, w*.6, h*.55, 0, 0, 6.283); x.fill();
+    if (mouth !== 'o') { x.fillStyle = '#fff'; x.fillRect(cx-w, my-14*S, w*2, 14*S); }
+    x.restore(); mp(); x.stroke();
+  } else if (mouth === 'teeth') {
+    const w = mw*1.05, h = 34*S; x.fillStyle = '#fff'; x.beginPath(); x.rect(cx-w, my-h*.4, w*2, h); x.fill(); x.stroke();
+    x.lineWidth = lw*.6; x.beginPath(); x.moveTo(cx-w, my+h*.1); x.lineTo(cx+w, my+h*.1); for (let i = 1; i < 6; i++) { const X = cx-w+i*w*2/6; x.moveTo(X, my-h*.4); x.lineTo(X, my+h*.6); } x.stroke();
+  }
+  if (mouth === 'smirk') { x.beginPath(); x.moveTo(cx-mw*.55, my+4*S); x.quadraticCurveTo(cx+mw*.1, my+16*S, cx+mw*.62, my-14*S); x.stroke(); }
+  if (f.glasses) { x.lineWidth = lw*.9; x.strokeStyle = '#2b2b33'; for (const sd of [-1, 1]) { x.beginPath(); x.arc(cx + sd*ex, cy + ey, er*1.28, 0, 6.283); x.stroke(); }
+    x.beginPath(); x.moveTo(cx - ex + er*1.28, cy + ey); x.quadraticCurveTo(cx, cy + ey - 10*S, cx + ex - er*1.28, cy + ey); x.stroke(); x.strokeStyle = '#1b1414'; }
+  if (f.tears) { x.fillStyle = '#8fd3ff'; for (const sd of [-1, 1]) { const X = cx + sd*ex*1.05, Y = cy + ey + er*1.0; x.beginPath(); x.ellipse(X, Y + 14*S*f.tears, 7*S, 15*S*f.tears, 0, 0, 6.283); x.fill(); } }
+  if (f.fangs) { x.fillStyle = '#fff'; x.strokeStyle = '#1b1414'; x.lineWidth = 3*S; for (const s2 of [-1, 1]) { const X = cx + s2*15*S; x.beginPath(); x.moveTo(X-8*S, my+1*S); x.lineTo(X+8*S, my+1*S); x.lineTo(X, my+19*S); x.closePath(); x.fill(); x.stroke(); } }
+  if (f.sweat) { x.globalAlpha = f.sweat; x.fillStyle = '#8fd3ff'; x.strokeStyle = '#2a6fa0'; x.lineWidth = 3*S; const X = cx+108*S, Y = cy-58*S;
+    x.beginPath(); x.moveTo(X, Y-26*S); x.quadraticCurveTo(X+16*S, Y+4*S, X, Y+10*S); x.quadraticCurveTo(X-16*S, Y+4*S, X, Y-26*S); x.fill(); x.stroke(); x.globalAlpha = 1; }
+  if (f.dirt) { const R2 = rnd(5); x.fillStyle = 'rgba(92,60,30,.75)'; for (let i = 0; i < 16; i++) { x.beginPath(); x.ellipse(cx + (R2()-.5)*300*S, cy + (R2()-.3)*200*S, (8+R2()*22)*S, (6+R2()*14)*S, R2()*3, 0, 6.283); x.fill(); } }
+  if (f.blush) { x.fillStyle = 'rgba(255,90,120,.35)'; for (const s2 of [-1,1]) { x.beginPath(); x.ellipse(cx+s2*92*S, cy+18*S, 20*S, 11*S, 0, 0, 6.283); x.fill(); } }
+  gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.c); gl.generateMipmap(gl.TEXTURE_2D);
+}
+
+
+// ------------------------------------------------------------------ рисование (общие помощники)
+gl.enable(gl.DEPTH_TEST);
+let PITK = 1.15, ROADON = 0;
+function setCommon(P, VP, cam){ gl.useProgram(P.p); if (P.u.VP) gl.uniformMatrix4fv(P.u.VP, false, VP); if (P.u.cam) gl.uniform3fv(P.u.cam, cam); if (P.u.sun) gl.uniform3fv(P.u.sun, SUN); if (P.u.hole) gl.uniform3f(P.u.hole, HOLE.x, HOLE.z, HOLE.r); if (P.u.pitK) gl.uniform1f(P.u.pitK, PITK); if (P.u.roadOn) gl.uniform1f(P.u.roadOn, ROADON); }
+function drawObj(m, Mo, col, mode, opt){ opt = opt || {}; const P = objP;
+  gl.uniformMatrix4fv(P.u.Mo, false, Mo); gl.uniformMatrix3fv(P.u.Nm, false, M.nrm(Mo)); gl.uniform3fv(P.u.col, col); gl.uniform1i(P.u.mode, mode);
+  gl.uniform1f(P.u.shin, opt.shin || 24); gl.uniform1f(P.u.rough, opt.rough === undefined ? 0.5 : opt.rough); gl.uniform1f(P.u.holeTop, opt.holeTop === undefined ? -50 : opt.holeTop);
+  if (opt.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, opt.tex); gl.uniform1i(P.u.tex, 0); }
+  gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+function decal(x, z, r, a){ gl.uniform4f(decP.u.d, x, z, r, 0); gl.uniform1f(decP.u.alpha, a); gl.bindVertexArray(mGround.vao); gl.drawElements(gl.TRIANGLES, mGround.n, gl.UNSIGNED_INT, 0); }
+
+
+// ================================================================== общий слой для роликов «шарики и яма»
+const OV = document.createElement('canvas'); OV.width = W; OV.height = H; const ox = OV.getContext('2d');
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const L3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const G = 9.8, U = H / 1920;
+const hx = h => [parseInt(h.slice(1, 3), 16)/255, parseInt(h.slice(3, 5), 16)/255, parseInt(h.slice(5, 7), 16)/255];
+const mulc = (c, k) => [c[0]*k, c[1]*k, c[2]*k];
+const deg = a => a*Math.PI/180;
+const P2 = (a, rad, y) => [Math.sin(deg(a))*rad, y, Math.cos(deg(a))*rad];      // точка по углу (0° = к камере, +z) и радиусу
+function tau(t){ let rp = 0, tp = 0; for (const [a, b, s] of SLOW) { if (t < rp + (a - tp)) return tp + (t - rp); rp += a - tp; tp = a; const d = (b - a)/s; if (t < rp + d) return a + (t - rp)*s; rp += d; tp = b; } return tp + (t - rp); }
+function realOf(T){ let rp = 0, tp = 0; for (const [a, b, s] of SLOW) { if (T < a) return rp + (T - tp); rp += a - tp; tp = a; if (T < b) return rp + (T - a)/s; rp += (b - a)/s; tp = b; } return rp + (T - tp); }
+const EV = []; function ev(T, name, o){ EV.push(Object.assign({t:+realOf(T).toFixed(3), name}, o || {})); } window.EV = EV;
+const EASE = {io:eIO, in:eIn, out:eOut, lin:t => clamp(t, 0, 1)};
+// ключи [t, x, y, z, opt]; opt.e — плавность, opt.h — высота прыжка на этом отрезке
+function path(keys, T){ if (T <= keys[0][0]) return keys[0].slice(1, 4);
+  for (let i = 0; i < keys.length - 1; i++) { const a = keys[i], b = keys[i + 1]; if (T < b[0]) { const o = b[4] || {}; const k = (EASE[o.e || 'io'])((T - a[0])/(b[0] - a[0]));
+    const p = [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)]; if (o.h) { const u = (T - a[0])/(b[0] - a[0]); p[1] += o.h*4*u*(1 - u); } return p; } }
+  return keys[keys.length - 1].slice(1, 4); }
+function onSeg(keys, T){ for (let i = 0; i < keys.length - 1; i++) if (T >= keys[i][0] && T < keys[i + 1][0]) return i; return -1; }
+
+// ---------------------------------------------------------------- голоса: рот открывается по слогам
+let VOX = [];
+function addVox(list){ VOX = list; for (const v of VOX) ev(v[1], 'vox', Object.assign({who:v[0], dur:+(realOf(v[1] + v[2]) - realOf(v[1])).toFixed(3), kind:v[3], n:v[4] || 1}, v[5] ? {p:v[5]} : {})); }
+function voice(n, T){ for (const v of VOX) if (v[0] === n && T >= v[1] && T <= v[1] + v[2]) return {k:v[3], q:(T - v[1])/v[2], n:v[4] || 1}; return null; }
+function finishFace(n, T, f){ f = Object.assign({}, f); const v = voice(n, T);
+  if (v) { const op = Math.abs(Math.sin(v.q*Math.PI*v.n)); if (v.k === 'aaa' || v.k === 'gasp') { f.mouth = 'o'; f.m = 0.45 + 0.5*op; }
+    else if (v.k === 'laugh') { f.mouth = 'grin'; f.m = 0.25 + 0.7*Math.abs(Math.sin(v.q*Math.PI*v.n*2)); } else { if (f.mouth !== 'o') f.mouth = 'open'; f.m = 0.25 + 0.65*op; } }
+  if (f.eyes === 'open' && !(f.blink > 0.3)) { const p = (T + (n.charCodeAt(n.length - 1)*1.37) % 3.3 + n.length*0.3) % 3.3; f.blink = p < 0.13 ? +Math.sin(p/0.13*Math.PI).toFixed(2) : 0; }
+  for (const k in f) if (typeof f[k] === 'number') f[k] = Math.round(f[k]*20)/20;
+  if (f.look) f.look = f.look.map(v => Math.round(v*10)/10); return f; }
+
+// ---------------------------------------------------------------- текст поверх видео
+function txt(s, x, y, size, fill, opt){ opt = opt || {}; ox.save(); ox.translate(x, y); if (opt.rot) ox.rotate(opt.rot); if (opt.sc) ox.scale(opt.sc, opt.sc); if (opt.alpha !== undefined) ox.globalAlpha = clamp(opt.alpha, 0, 1);
+  ox.font = `${size}px ${opt.font || 'InterB'}`; const mw = (opt.maxw || W*0.92)/(opt.sc || 1); const w = ox.measureText(s).width + size*0.2; if (w > mw) ox.scale(mw/w, mw/w);
+  ox.textAlign = opt.align || 'center'; ox.textBaseline = 'middle'; ox.lineJoin = 'round';
+  ox.lineWidth = opt.stroke === undefined ? size*0.2 : opt.stroke; ox.strokeStyle = opt.sc2 || '#141018'; if (ox.lineWidth > 0) ox.strokeText(s, 0, 0); ox.fillStyle = fill; ox.fillText(s, 0, 0); ox.restore(); }
+const pop = (T, a, d) => { const k = seg(T, a, a + (d || 0.25)); return k <= 0 ? 0 : 1 + Math.sin(k*Math.PI)*0.28*(1 - k); };
+function banner(T, t0, t1, s, y, size, col, opt){ if (T < t0 || T > t1) return; opt = Object.assign({}, opt || {}); const a = 1 - seg(T, t1 - 0.2, t1);
+  txt(s, W/2, y*H, size*U, col, Object.assign({sc:pop(T, t0, 0.28) || 1, alpha:a, stroke:size*U*0.2}, opt)); }
+function stamp(T, t0, s1, s2, col, y, dur){ dur = dur || 1.3; if (T < t0 || T > t0 + dur) return; const k = pop(T, t0, 0.3), a = 1 - seg(T, t0 + dur - 0.25, t0 + dur);
+  txt(s1, W/2, (y || 0.70)*H, 150*U, col || '#ff3b3b', {sc:k, alpha:a, rot:-0.05, stroke:30*U}); if (s2) txt(s2, W/2, (y || 0.70)*H + 112*U, 60*U, '#ffffff', {alpha:a, sc:k, stroke:14*U}); }
+function arrowDown(x, y){ ox.save(); ox.fillStyle = '#ffd23a'; ox.strokeStyle = '#141018'; ox.lineWidth = 8*U; ox.beginPath();
+  ox.moveTo(x - 30*U, y); ox.lineTo(x + 30*U, y); ox.lineTo(x + 30*U, y + 40*U); ox.lineTo(x + 60*U, y + 40*U); ox.lineTo(x, y + 95*U); ox.lineTo(x - 60*U, y + 40*U); ox.lineTo(x - 30*U, y + 40*U); ox.closePath(); ox.stroke(); ox.fill(); ox.restore(); }
+const CONF = []; (function(){ const R = rnd(9); for (let i = 0; i < 150; i++) CONF.push([R(), R(), R()*6.283, ['#ff3b5c', '#ffd23a', '#3fcf5f', '#2f9bff', '#ff6ec7', '#ff8a1c'][i % 6], 0.6 + R()*0.8]); })();
+function confetti(T, t0){ if (T < t0 || T > t0 + 4.5) return; for (const [u, v, r, c, s] of CONF) { const q = (T - t0)*s; const x = (u*1.2 - 0.1)*W + Math.sin(q*3 + r)*40*U, y = -60*U + ((v*0.5 + q*0.5) % 1.15)*H;
+  ox.save(); ox.translate(x, y); ox.rotate(r + q*4); ox.fillStyle = c; ox.fillRect(-11*U, -5*U, 22*U, 10*U); ox.restore(); } }
+// значки шариков сверху: кто ещё в игре
+function hudBalls(T, names, isOut, a0, a1, label){ if (T < a0 || T > a1) return; const al = seg(T, a0, a0 + 0.3)*(1 - seg(T, a1 - 0.3, a1)); const R = 34*U, gap = 98*U, x0 = W/2 - gap*(names.length - 1)/2, y0 = 160*U;
+  ox.save(); ox.globalAlpha = al; ox.fillStyle = 'rgba(20,16,24,.55)'; ox.beginPath(); ox.roundRect(x0 - 60*U, y0 - 58*U, gap*(names.length - 1) + 120*U, label ? 150*U : 116*U, 40*U); ox.fill();
+  names.forEach((n, i) => { const out = isOut(n, T); const B = BALLS[n]; const x = x0 + i*gap; ox.save(); ox.translate(x, y0);
+    ox.fillStyle = out ? '#55525c' : B.c; ox.strokeStyle = '#141018'; ox.lineWidth = 5*U; ox.beginPath(); ox.arc(0, 0, R, 0, 6.283); ox.fill(); ox.stroke();
+    ox.fillStyle = '#fff'; for (const s of [-1, 1]) { ox.beginPath(); ox.arc(s*11*U, -6*U, 8*U, 0, 6.283); ox.fill(); } ox.fillStyle = '#111'; for (const s of [-1, 1]) { ox.beginPath(); ox.arc(s*11*U, -5*U, 4.2*U, 0, 6.283); ox.fill(); }
+    if (out) { ox.strokeStyle = '#ff3b3b'; ox.lineWidth = 9*U; ox.lineCap = 'round'; ox.beginPath(); ox.moveTo(-22*U, -22*U); ox.lineTo(22*U, 22*U); ox.moveTo(22*U, -22*U); ox.lineTo(-22*U, 22*U); ox.stroke(); }
+    ox.restore(); });
+  if (label) txt(label(T), W/2, y0 + 62*U, 30*U, '#ffffff', {stroke:7*U});
+  ox.restore(); }
+function proj(VP, p){ const x = VP[0]*p[0] + VP[4]*p[1] + VP[8]*p[2] + VP[12], y = VP[1]*p[0] + VP[5]*p[1] + VP[9]*p[2] + VP[13], w = VP[3]*p[0] + VP[7]*p[1] + VP[11]*p[2] + VP[15];
+  return [(x/w*0.5 + 0.5)*W, (1 - (y/w*0.5 + 0.5))*H, w]; }
+
+// ---------------------------------------------------------------- окружение: деревья, кусты, камни по кругу
+const scen = [];
+function makeScenery(seed, rMin, rMax, skip){ const R = rnd(seed);
+  for (let i = 0; i < 170; i++) { const a = R()*360, rad = rMin + R()*(rMax - rMin), x = Math.sin(deg(a))*rad, z = Math.cos(deg(a))*rad; if (skip && skip(x, z)) continue; const k = R();
+    if (k < 0.45) { const h = 1.6 + R()*1.8, r = 0.6 + R()*0.35; scen.push({t:'tree', p:[x, h*0.5 + 0.35, z], s:[r, h*0.5, r], c:[0.14 + R()*.05, 0.38 + R()*.1, 0.16]}); }
+    else if (k < 0.8) { const r = 0.45 + R()*0.5; scen.push({t:'bush', p:[x, r*0.55, z], s:[r*1.2, r*0.75, r], c:[0.26 + R()*.06, 0.54 + R()*.1, 0.2]}); }
+    else { const r = 0.2 + R()*0.35; scen.push({t:'rock', p:[x, r*0.3, z], s:[r*1.3, r*0.7, r], c:[0.56, 0.55, 0.52]}); } } }
+// цветочки на траве
+const FLOW = []; function makeFlowers(seed, n, rMin, rMax){ const R = rnd(seed); for (let i = 0; i < n; i++) { const a = R()*6.283, r = rMin + R()*(rMax - rMin);
+  FLOW.push([Math.sin(a)*r, Math.cos(a)*r, ['#ffffff', '#ffd23a', '#ff7eb6', '#b48cff'][i % 4]]); } }
+
+// ---------------------------------------------------------------- частицы (пыль, комья)
+const DUST = [];
+function dust(T, x, y, z, n, spread, up, size, white){ DUST.push({t:T, x, y, z, n, spread, up, size, white:white === undefined ? 0.15 : white}); }
+function particles(T, VP, CAM){ const A = [], B = [];
+  for (const d of DUST) { const q = T - d.t; if (q < 0 || q > 1.8) continue; const R = rnd(Math.floor(d.t*1000) + d.n);
+    for (let i = 0; i < d.n; i++) { const a = R()*6.283, sp = d.spread*(0.4 + R()*0.8), up = d.up*(0.3 + R()*0.9); const life = 0.9 + R()*0.8; if (q > life) continue; const k = q/life;
+      A.push(d.x + Math.cos(a)*sp*eOut(k)*1.3, d.y + up*eOut(k) - 0.7*k*k, d.z + Math.sin(a)*sp*eOut(k)); B.push(d.size*(0.6 + R()*0.8)*(0.6 + k*1.2), (1 - k)*0.6, d.white); } }
+  if (!A.length) return; gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  setCommon(ptP, VP, CAM); if (ptP.u.psK) gl.uniform1f(ptP.u.psK, 900*H/1280);
+  gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(A), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf[1]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.DYNAMIC_DRAW);
+  gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, A.length/3); gl.depthMask(true); gl.disable(gl.BLEND); }
+
+// ---------------------------------------------------------------- шарики
+function initBalls(){ for (const n of Object.keys(BALLS)) { const B = BALLS[n]; B.T = makeBallTex(B.seed, B.c, B.b, B.kind); } }
+function drawBall(n, st, CAM){ if (!st || st.vis === false) return; const B0 = BALLS[n]; const B = Object.assign({}, B0, {r:st.r || B0.r, T:st.tex || B0.T});
+  drawFace(B.T, finishFace(n, st.T, st.face || {eyes:'open', mouth:'smile'}), B.fs || 1.55);
+  const yaw = Math.atan2(CAM[0] - st.p[0], CAM[2] - st.p[2])*0.9 + (st.yaw || 0); const sq = st.sq || 1;
+  drawObj(mBall, M.trs(st.p, yaw, st.pitch || 0, st.roll || 0, [B.r*(2 - sq)*(st.sx || 1), B.r*sq, B.r*(2 - sq)]), [1, 1, 1], 1,
+    {tex:B.T.t, shin:st.shin || (B.kind === 'stone' ? 12 : 60), rough:st.rough !== undefined ? st.rough : (B.kind === 'stone' ? 0.85 : 0.3), holeTop:st.holeTop === undefined ? -0.02 : st.holeTop});
+  if (typeof st.crown === 'number') { const b = st.p; const cm = M.trs([b[0], b[1] + B.r*1.02 + st.crown, b[2]], st.T*0.8, 0, -0.1, [B.r*2.1, B.r*2.1, B.r*2.1]);
+    drawObj(mCyl, M.mul(cm, M.trs([0, 0.09, 0], 0, 0, 0, [0.17, 0.12, 0.17])), [1.0, 0.82, 0.2], 0, {shin:80, rough:0.15});
+    for (let i = 0; i < 5; i++) { const a = i/5*6.283; drawObj(mBall, M.mul(cm, M.trs([Math.sin(a)*0.155, 0.12, Math.cos(a)*0.155], 0, 0, 0, [0.035, 0.08, 0.035])), [1.0, 0.85, 0.25], 0, {shin:80, rough:0.15}); } } }
+function overHole(x, z){ return Math.hypot(x - HOLE.x, z - HOLE.z) < HOLE.r; }
+
+// ---------------------------------------------------------------- кадр
+function frame(t, noOut){ const T = tau(t); STORY.update(T);
+  let Cm = STORY.camera(T); if (window.CAMHOOK) Cm = window.CAMHOOK(Cm, T); let e = Cm.e; const sh = STORY.shake ? STORY.shake(T) : 0; if (sh) e = [e[0] + Math.sin(T*63)*sh, e[1] + Math.sin(T*49 + 1)*sh, e[2] + Math.sin(T*57 + 2)*sh*0.5];
+  const V = M.look(e, Cm.c, [0, 1, 0]), P = M.persp(Cm.fov*Math.PI/180, W/H, 0.05, 400), VP = M.mul(P, V);
+  gl.viewport(0, 0, W, H); gl.clearColor(0.8, 0.88, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.depthMask(false); setCommon(skyP, VP, e); gl.uniformMatrix4fv(skyP.u.iVP, false, M.inv(VP)); gl.uniform3f(skyP.u.skyTint, 1, 1, 1); gl.uniform1f(skyP.u.skyGray, 0);
+  gl.bindVertexArray(mSky.vao); gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_INT, 0); gl.depthMask(true);
+  setCommon(groundP, VP, e); gl.bindVertexArray(mGround.vao); gl.drawElements(gl.TRIANGLES, mGround.n, gl.UNSIGNED_INT, 0);
+  setCommon(objP, VP, e); const AMB = STORY.amb ? STORY.amb(T) : 1; gl.uniform3f(objP.u.ambT, AMB, AMB, AMB); gl.uniform1f(objP.u.sunK, 1); gl.uniform1f(objP.u.alphaU, 1); gl.uniform1f(objP.u.plOn, 0);
+  gl.uniform3fv(objP.u.rimDir, norm([0.3, 0.6, -0.7])); gl.uniform3f(objP.u.rimCol, 0.35, 0.33, 0.3); gl.disable(gl.CULL_FACE);
+  // яма
+  if (HOLE.r > 0.02) { drawObj(mCyl, M.trs([HOLE.x, 0, HOLE.z], 0, 0, 0, [HOLE.r, STORY.pitDepth || 10, HOLE.r]), [0.4, 0.3, 0.2], 3);
+    if (!STORY.floor) drawObj(mDisc, M.trs([HOLE.x, -(STORY.pitDepth || 10), HOLE.z], 0, 0, 0, [HOLE.r, 1, HOLE.r]), [0, 0, 0], 4); }
+  for (const o of scen) { if (Math.hypot(o.p[0] - e[0], o.p[2] - e[2]) > 70) continue;
+    if (o.t === 'tree') { drawObj(mLow, M.trs([o.p[0], o.s[1]*0.35 + 0.05, o.p[2]], 0, 0, 0, [0.12, o.p[1]*0.5, 0.12]), [0.35, 0.25, 0.15], 0, {rough:0.9}); drawObj(mLow, M.trs(o.p, 0, 0, 0, o.s), o.c, 2, {rough:0.85, shin:8}); }
+    else drawObj(mLow, M.trs(o.p, o.p[0], 0, 0, o.s), o.c, 2, {rough:o.t === 'rock' ? 0.7 : 0.85, shin:10}); }
+  for (const [x, z, c] of FLOW) { if (overHole(x, z) || Math.hypot(x - e[0], z - e[2]) > 25) continue; drawObj(mLow, M.trs([x, 0.03, z], 0, 0, 0, [0.05, 0.025, 0.05]), hx(c), 8); }
+  STORY.extras(T, e, VP);
+  const live = STORY.balls(T); for (const n in live) drawBall(n, live[n], e);
+  // тени
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); setCommon(decP, VP, e);
+  for (const o of scen) if (o.t !== 'rock' && Math.hypot(o.p[0] - e[0], o.p[2] - e[2]) < 60) decal(o.p[0] + 0.3, o.p[2] - 0.2, o.s[0]*1.25, 0.35);
+  for (const n in live) { const s = live[n]; if (!s || s.vis === false || s.noShadow) continue; const r = s.r || BALLS[n].r; const hgt = s.p[1] - r; if (hgt < -0.05 || hgt > 4) continue;
+    if (overHole(s.p[0], s.p[2]) && !(STORY.shadowOk && STORY.shadowOk(n, s))) continue; decal(s.p[0] + 0.12, s.p[2] - 0.08, r*1.05*(1 + hgt*0.15), 0.5/(1 + hgt*0.7)); }
+  if (STORY.decals) STORY.decals(T);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  particles(T, VP, e);
+  gl.finish();
+  ox.clearRect(0, 0, W, H); ox.drawImage(cv, 0, 0);
+  const g = ox.createRadialGradient(W/2, H/2, H*0.38, W/2, H/2, H*0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,8,20,.32)'); ox.fillStyle = g; ox.fillRect(0, 0, W, H);
+  STORY.overlays(T, VP);
+  if (!STORY.noFade && T > TEND - 0.35) { ox.fillStyle = `rgba(0,0,0,${seg(T, TEND - 0.35, TEND)})`; ox.fillRect(0, 0, W, H); }
+  if (noOut) return null; return OV.toDataURL('image/jpeg', 0.92); }
+window.frame = frame;
+function ready(){ window.DUR = realOf(TEND); document.fonts.load('60px InterB').then(() => { window.ready = true; }); }
+
+// ================================================================== 3D Шарики: настройки от программы, персонажи, тексты, общие кусочки сюжета
+const CFG = (() => { let c = {}; try { const h = location.hash.slice(1); if (h) c = JSON.parse(decodeURIComponent(escape(atob(h)))); } catch (e) { console.log('cfg', e); }
+  if (window.CFG_OVERRIDE) c = window.CFG_OVERRIDE; return c; })();
+const LANG = ['en', 'ru', 'kk'].includes(CFG.lang) ? CFG.lang : 'en';
+const PACE = clamp(+CFG.pace || 1, 0.7, 1.4);
+const SEED = (+CFG.seed || 7) >>> 0;
+const RG = rnd(SEED*7919 + 13);
+const pick = a => a[Math.floor(RG()*a.length) % a.length];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(RG()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let SLOW = [], TEND = 20, STORY = null;
+
+// ---------------------------------------------------------------- тексты
+const TX = {
+  en: {pick:'PICK ONE NOW', out:'IS OUT', wins:'{N} WINS!', left:'{K} LEFT', again:'AGAIN?!', who:'SO WHO WON?', wait:'WAIT...', yours:'WHO WAS YOURS?', boom:'BOOM!',
+    pit1:'WHO CAN JUMP', pit2:'OVER THE PIT?', almost:'ALMOST...', nope:'NOPE!',
+    hand1:"DON'T GET", hand2:'SQUASHED!', miss:'MISSED!', unsq:'UNSQUASHABLE!', last:'LAST ONE...',
+    til1:'LAST BALL', til2:'STANDING WINS', redtile:'RED TILE = IT FALLS', onetile:'ONE TILE LEFT',
+    bom1:"DON'T HOLD", bom2:'THE BOMB AT 0', round:'ROUND {K}', final:'FINAL ROUND', faster:'FASTER!!',
+    box1:"WHAT'S IN", box2:'THE BOX?', waitfor:'WAIT FOR {N}...', guess:'GUESS {N}...', tiny:'TINY!', giant:'GIANT!', gold:'GOLDEN!', stone:'STONE!', flat:'FLAT!', recolor:'NEW COLOR!',
+    clones:'SIX {N}S?!', mega:'MEGA {N}!', rematch1:'{N} WANTS', rematch2:'A REMATCH', become1:'WHAT WOULD', become2:'YOU BECOME?'},
+  ru: {pick:'ВЫБЕРИ ШАРИК', out:'ВЫБЫЛ', wins:'{N} ПОБЕДИЛ!', left:'ОСТАЛОСЬ {K}', again:'ЕЩЁ РАЗ?!', who:'ТАК КТО ПОБЕДИЛ?', wait:'СТОП...', yours:'КОГО ТЫ ВЫБРАЛ?', boom:'БУМ!',
+    pit1:'КТО ПЕРЕПРЫГНЕТ', pit2:'ЯМУ?', almost:'ПОЧТИ...', nope:'НЕ-А!',
+    hand1:'НЕ ДАЙ СЕБЯ', hand2:'РАЗДАВИТЬ!', miss:'МИМО!', unsq:'НЕРАЗДАВИМЫЙ!', last:'ПОСЛЕДНИЙ...',
+    til1:'ПОСЛЕДНИЙ НА ПЛИТКЕ', til2:'ПОБЕЖДАЕТ', redtile:'КРАСНАЯ ПЛИТКА ПАДАЕТ', onetile:'ОСТАЛАСЬ ОДНА ПЛИТКА',
+    bom1:'НЕ ДЕРЖИ БОМБУ', bom2:'НА НУЛЕ', round:'РАУНД {K}', final:'ФИНАЛ', faster:'БЫСТРЕЕ!!',
+    box1:'ЧТО В', box2:'КОРОБКЕ?', waitfor:'ЖДИ {N}...', guess:'УГАДАЙ: {N}...', tiny:'КРОХА!', giant:'ГИГАНТ!', gold:'ЗОЛОТОЙ!', stone:'КАМЕННЫЙ!', flat:'ПЛОСКИЙ!', recolor:'НОВЫЙ ЦВЕТ!',
+    clones:'ШЕСТЬ ШТУК?!', mega:'МЕГА {N}!', rematch1:'{N} ХОЧЕТ', rematch2:'РЕВАНШ', become1:'КЕМ БЫ', become2:'СТАЛ ТЫ?'},
+  kk: {pick:'ШАРИК ТАҢДА', out:'ШЫҚТЫ', wins:'{N} ЖЕҢДІ!', left:'{K} ҚАЛДЫ', again:'ТАҒЫ БІР РЕТ?!', who:'СОНДА КІМ ЖЕҢДІ?', wait:'ТОҚТА...', yours:'СЕН КІМДІ ТАҢДАДЫҢ?', boom:'БУМ!',
+    pit1:'ШҰҢҚЫРДАН', pit2:'КІМ СЕКІРЕДІ?', almost:'АЗ ҚАЛДЫ...', nope:'ЖОҚ!',
+    hand1:'ЖАНШЫЛЫП', hand2:'ҚАЛМА!', miss:'ҚАТЕЛЕСТІ!', unsq:'ЖАНШЫЛМАЙДЫ!', last:'СОҢҒЫСЫ...',
+    til1:'ПЛИТКАДА СОҢҒЫ', til2:'ҚАЛҒАН ЖЕҢЕДІ', redtile:'ҚЫЗЫЛ ПЛИТКА ҚҰЛАЙДЫ', onetile:'БІР ПЛИТКА ҚАЛДЫ',
+    bom1:'НӨЛДЕ БОМБАНЫ', bom2:'ҰСТАП ҚАЛМА', round:'{K}-РАУНД', final:'ФИНАЛ', faster:'ТЕЗІРЕК!!',
+    box1:'ҚОРАПТА', box2:'НЕ БАР?', waitfor:'СОҢЫН КҮТ...', guess:'{N} КІМ БОЛАДЫ?', tiny:'КІШКЕНТАЙ!', giant:'АЛЫП!', gold:'АЛТЫН!', stone:'ТАС!', flat:'ЖАЛПАҚ!', recolor:'ЖАҢА ТҮС!',
+    clones:'АЛТАУ БОЛДЫ?!', mega:'МЕГА {N}!', rematch1:'{N} ТАҒЫ', rematch2:'КІРЕДІ', become1:'СЕН КІМ', become2:'БОЛАР ЕДІҢ?'},
+};
+function L(k, v){ let s = (TX[LANG][k] || TX.en[k] || k); if (v) for (const a in v) s = s.split('{' + a + '}').join(v[a]); return s; }
+
+// ---------------------------------------------------------------- персонажи
+const DEF_COL = ['#ff3b4a', '#2f9bff', '#ffd23a', '#3fcf5f', '#ff6ec7', '#ff8a1c', '#9b5cff', '#1fd1c1'];
+const DEF_NAME = {en:['RED', 'BLUE', 'YELLOW', 'GREEN', 'PINK', 'ORANGE', 'PURPLE', 'TEAL'], ru:['КРАСНЫЙ', 'СИНИЙ', 'ЖЁЛТЫЙ', 'ЗЕЛЁНЫЙ', 'РОЗОВЫЙ', 'ОРАНЖЕВЫЙ', 'ФИОЛЕТОВЫЙ', 'БИРЮЗОВЫЙ'],
+  kk:['ҚЫЗЫЛ', 'КӨК', 'САРЫ', 'ЖАСЫЛ', 'ҚЫЗҒЫЛТ', 'САРҒЫШ', 'КҮЛГІН', 'КӨГІЛДІР']};
+const VOICE_P = [0.85, 1.1, 1.3, 1.45, 1.35, 1.15, 0.95, 1.22];
+function nearestDef(col, i){ const c = hx(col); let best = i % 8, bd = 9; DEF_COL.forEach((d, k) => { const e = hx(d); const q = Math.hypot(c[0] - e[0], c[1] - e[1], c[2] - e[2]); if (q < bd) { bd = q; best = k; } }); return bd < 0.35 ? best : i % 8; }
+function darker(h, k){ const c = hx(h); return '#' + c.map(v => Math.round(clamp(v*k, 0, 1)*255).toString(16).padStart(2, '0')).join(''); }
+const CHARS = (Array.isArray(CFG.chars) && CFG.chars.length >= 2 ? CFG.chars : DEF_COL.slice(0, 5).map((c, i) => ({color:c}))).slice(0, 8);
+const BALLS = {}; const IDS = [];
+CHARS.forEach((ch, i) => { const id = 'b' + i; IDS.push(id); const col = /^#[0-9a-fA-F]{6}$/.test(ch.color || '') ? ch.color : DEF_COL[i % 8];
+  const size = clamp(+ch.size || 1, 0.6, 1.5); const mat = ['gold', 'stone'].includes(ch.mat) ? ch.mat : 'normal';
+  const c = mat === 'gold' ? '#ffcf3a' : (mat === 'stone' ? '#8d8b88' : col), b = mat === 'gold' ? '#e8a600' : (mat === 'stone' ? '#6e6c69' : darker(col, 0.72));
+  BALLS[id] = {c, b, base:col, r:0.27*size, size, mat, kind:mat === 'stone' ? 'stone' : undefined, seed:SEED % 1000 + 31 + i*7,
+    name:String((ch.name || '').trim() || DEF_NAME[LANG][nearestDef(col, i)]).toUpperCase().slice(0, 14), pitch:VOICE_P[i % 8]*(1.15 - 0.35*(size - 1))}; });
+const NAMES = IDS;
+const nm = n => BALLS[n].name;
+initBalls();
+const WIN = (() => { const w = +CFG.winner; return (w >= 0 && w < IDS.length) ? IDS[w] : pick(IDS); })();
+const LOSERS = shuffle(IDS.filter(n => n !== WIN));          // порядок выбывания
+// голоса: [кто, T, длительность, вид, слоги, высота]
+const VX = []; function vx(n, t, d, kind, syl){ VX.push([n, t, d, kind, syl || 1, BALLS[n].pitch]); }
+// материал (золото блестит) — поверх состояний из режима
+function withMat(st){ for (const n in st) { const s = st[n]; if (!s || !BALLS[n]) continue; if (BALLS[n].mat === 'gold' && s.shin === undefined && !s.tex) { s.shin = 140; s.rough = 0.06; } } return st; }
+
+// ---------------------------------------------------------------- общие надписи
+function hook(T, a, b, y, noPick){ if (CFG.title1 || CFG.title2) { a = String(CFG.title1 || '').toUpperCase(); b = String(CFG.title2 || '').toUpperCase(); } y = y || 0.205; banner(T, 0, 2.3, a, y, 140, '#ffffff'); banner(T, 0, 2.3, b, y + 0.075, 118, '#ffd23a'); if (CFG.pick !== false && !noPick) banner(T, 0.2, 1.6, L('pick'), 0.86, 84, '#ffffff'); }
+function outStamp(T, n, t, y){ stamp(T, t, nm(n), L('out'), BALLS[n].base, y || 0.70, 1.1); }
+function winText(T, n, t0, t1, y){ if (T > t0 && T < t1) { const a = 1 - seg(T, t1 - 0.2, t1); txt(L('wins', {N:nm(n)}), W/2, H*(y || 0.30), 150*U, BALLS[n].base, {sc:pop(T, t0, 0.35), alpha:a, stroke:30*U}); } }
+function hud(T, isOut){ if (CFG.hud === false) return; hudBalls(T, NAMES, isOut, 0, TEND + 1, T => { let k = 0; for (const n of NAMES) if (!isOut(n, T)) k++; return L('left', {K:k}); }); }
+function camCuts(CUTS){ CUTS.sort((a, b) => a[0] - b[0]); return T => { let f = CUTS[0][1]; for (const [t0, fn] of CUTS) if (T >= t0 - 1e-6) f = fn; return f(T); }; }
+function hopK(a, b, t0, t1, T, h){ const k = seg(T, t0, t1), e = eIO(k); return [lerp(a[0], b[0], e), lerp(a[1], b[1], e) + (h || 0)*4*k*(1 - k), lerp(a[2], b[2], e)]; }
+function faceLook(from, to){ const dx = to[0] - from[0]; return [clamp(dx*0.7, -0.9, 0.9), 0]; }
+const MODES = {};
+
+// ================================================================== режим «Горячая бомба»: бомбу кидают по головам, на нуле — взрыв
+MODES.bomb = function(){
+  const n = NAMES.length, P = PACE, C0 = [0, 0, -1.1], RAD = 0.7 + 0.085*n, BR = 0.17;
+  const ANG = {}; NAMES.forEach((b, i) => { ANG[b] = 180 + (n === 2 ? (i ? 45 : -45) : lerp(-118, 118, i/(n - 1))); });
+  const SPOT = {}; for (const b of NAMES) SPOT[b] = [C0[0] + Math.sin(deg(ANG[b]))*RAD, BALLS[b].r, C0[2] + Math.cos(deg(ANG[b]))*RAD];
+  const CHAR = {}; NAMES.forEach((b, i) => { CHAR[b] = makeBallTex(SEED + 141 + i, '#3a3634', '#1c1a19'); });
+  const ROUNDS = []; const alive = new Set(NAMES); let t = 0.0; const FLY = 0.42;
+  const NR = LOSERS.length, BUD = clamp(+CFG.dur || (14 + 2.4*NR), 15, 60); const AVG = clamp((BUD/P - 3.5 - NR*1.65)/NR, 2.5, 7);
+  LOSERS.forEach((L, i) => { const secs = Math.max(2, Math.round(AVG*(NR > 1 ? 1.25 - 0.5*i/(NR - 1) : 1))); const al = [...alive]; const first = pick(al.filter(b => b !== L));
+    const R = {drop:t, to:first, secs, victim:L}; R.land = R.drop + 0.45; R.zero = R.land + secs*P;
+    // броски: время между ними сокращается к концу раунда
+    const times = []; let q = R.land + 0.55*P; while (q < R.zero - 0.75*P) { times.push(q); q += lerp(0.85, 0.42, (q - R.land)/(R.zero - R.land))*P*(0.85 + RG()*0.3); }
+    const passes = []; let cur = first;
+    for (let k = 0; k < times.length; k++) { let opts = al.filter(b => b !== cur);
+      if (k === times.length - 1) { if (cur === L) { const o = pick(opts); passes.push([times[k], o]); passes.push([Math.min(R.zero - 0.45, times[k] + 0.5), L]); } else passes.push([times[k], L]); cur = L; break; }
+      if (k === times.length - 2) { const o2 = opts.filter(b => b !== L); if (o2.length) opts = o2; }
+      const to = pick(opts); passes.push([times[k], to]); cur = to; }
+    if (!passes.length && first !== L) passes.push([R.zero - 0.6, L]);
+    R.passes = passes; R.boom = R.zero; ROUNDS.push(R); alive.delete(L); t = R.boom + 1.2*P; });
+  const LASTR = ROUNDS[ROUNDS.length - 1]; const WINT = LASTR.boom + 1.0; TEND = WINT + 3.0;
+  SLOW = []; const OUTT = {}; for (const R of ROUNDS) OUTT[R.victim] = R.boom;
+  function roundAt(T){ for (let i = ROUNDS.length - 1; i >= 0; i--) if (T >= ROUNDS[i].drop) return ROUNDS[i]; return ROUNDS[0]; }
+  function ballPos(b, T){ const S = SPOT[b]; let p = [S[0], BALLS[b].r + hopOf(b, T), S[2]]; const o = OUTT[b];
+    if (o !== undefined && T >= o) { const q = T - o; const dx = Math.sin(deg(ANG[b]))*1.6, dz = Math.cos(deg(ANG[b]))*1.6; p = [S[0] + dx*q, BALLS[b].r + 7.5*q - 0.5*G*q*q, S[2] + dz*q]; } return p; }
+  function hopOf(b, T){ let y = 0; for (const R of ROUNDS) { let cur = R.to; for (const [pt, to] of R.passes) { if (cur === b && T > pt - 0.18 && T < pt + 0.14) y = Math.max(y, 0.28*Math.sin(Math.PI*(T - pt + 0.18)/0.32)); cur = to; } } return y; }
+  function landSq(b, T){ let s = 0; for (const R of ROUNDS) { if (R.to === b && T > R.land && T < R.land + 0.2) s = Math.sin(Math.PI*(T - R.land)/0.2)*0.22;
+    for (const [pt, to] of R.passes) if (to === b && T > pt + FLY && T < pt + FLY + 0.16) s = Math.max(s, Math.sin(Math.PI*(T - pt - FLY)/0.16)*0.15); } return s; }
+  function headPos(b, T){ const p = ballPos(b, T), r = BALLS[b].r; return [p[0], p[1] + r + BR - 0.02 - landSq(b, T)*r*0.8, p[2]]; }
+  function bombState(T){ const R = roundAt(T); if (T < R.drop || T >= R.boom) return null;
+    if (T < R.land) { const k = eIn(seg(T, R.drop, R.land)); const h = headPos(R.to, T); return {p:[h[0], lerp(7, h[1], k), h[2]], holder:null, spin:T*5}; }
+    let cur = R.to, t0 = R.land;
+    for (const [pt, to] of R.passes) { if (T < pt) break; if (T < pt + FLY) { const a = headPos(cur, T), c = headPos(to, T); const k = seg(T, pt, pt + FLY), e = eIO(k);
+        return {p:[lerp(a[0], c[0], e), lerp(a[1], c[1], e) + 1.0*4*k*(1 - k), lerp(a[2], c[2], e)], holder:null, from:cur, to, spin:T*12}; } cur = to; t0 = pt + FLY; }
+    const h = headPos(cur, T); const wob = Math.sin((T - t0)*18)*0.04*Math.exp(-(T - t0)*5); return {p:[h[0] + wob, h[1], h[2]], holder:cur, since:t0, spin:0}; }
+  const ST = {};
+  function stateOf(b, T){ const p = ballPos(b, T); let face = {eyes:'open', mouth:'smile', look:[0, 0.1]}, sq = 1 - landSq(b, T), roll = 0, tex = null, vis = true, crown = null;
+    const bs = bombState(T);
+    if (bs && bs.holder === b) face = {eyes:'open', mouth:'o', m:0.55, big:1.3, sweat:1, look:[0, -1]};
+    else if (bs && bs.to === b) face = {eyes:'open', mouth:'o', m:0.4, big:1.2, look:[0, -0.8]};
+    else if (bs && bs.from === b) face = {eyes:'happy', mouth:'grin', m:0.3};
+    else if (bs && bs.holder) face = {eyes:'open', mouth:'grin', m:0.15, look:faceLook(p, SPOT[bs.holder])};
+    const o = OUTT[b]; if (o !== undefined && T >= o) { tex = CHAR[b]; face = {eyes:'spiral', mouth:'o', m:0.6}; roll = (T - o)*6; if (T > o + 2.2) vis = false; }
+    if (b === WIN && T >= WINT) { face = {eyes:'happy', mouth:'open', m:0.6, blush:1}; crown = lerp(0.8, 0, eOut(seg(T, WINT + 0.2, WINT + 0.7))); }
+    return {p, face, sq, vis, roll, T, tex, crown}; }
+  ROUNDS.forEach((R, i) => { vx(R.to, R.land + 0.02, 0.4, 'gasp'); let cur = R.to; R.passes.forEach(([pt, to], k) => { if (RG() < 0.35) vx(cur, pt - 0.05, 0.28, 'hup'); if (k % 3 === 1) vx(to, pt + FLY, 0.3, 'gasp'); cur = to; });
+    vx(R.victim, R.boom - 0.55, 0.5, 'nooo'); vx(R.victim, R.boom, 1.2, 'aaa'); const lf = [...NAMES].filter(x => x !== R.victim && (OUTT[x] === undefined || OUTT[x] > R.boom)); if (lf.length && RG() < 0.6) vx(pick(lf), R.boom + 0.8, 0.6, 'laugh', 2);
+    if (R.drop > 0) ev(R.drop - 0.3, 'whistle'); ev(R.land, 'thud'); for (let s = 1; s < R.secs; s++) ev(R.land + s*P, 'tick'); R.passes.forEach(([pt]) => { ev(pt, 'jump'); ev(pt + FLY, 'plip'); });
+    ev(R.boom, 'bigthud'); ev(R.boom + 0.05, 'fall', {who:R.victim}); ev(R.boom + 1.0, 'found');
+    const h = SPOT[R.victim]; dust(R.boom, h[0], 0.7, h[2], 46, 1.5, 1.8, 0.42, 0.02); dust(R.boom, h[0], 0.7, h[2], 30, 1.0, 1.3, 0.3, 0.95); });
+  vx(WIN, WINT + 0.1, 0.9, 'yay'); ev(WINT, 'win'); ev(0, 'start'); ev(0.02, 'drop'); ev(0.05, 'whistle'); ev(TEND - 0.5, 'end');
+  const BASE = {e:[0, 2.3 + RAD*1.3, 1.7 + RAD*1.9], c:[0, 0.05, -1.15], fov:52};
+  const follow = T => { const bs = bombState(T); const q = bs ? bs.p : [C0[0], 0.8, C0[2]]; const y = Math.min(q[1], 1.6); return {e:[q[0]*0.6, y + 0.85, q[2] + 2.5], c:[q[0]*0.92, y - 0.2, q[2] - 0.1], fov:52}; };
+  const closeOn = b => T => { const s = SPOT[b]; return {e:[s[0]*0.55, 1.05, s[2] + 1.45], c:[s[0], 0.55, s[2]], fov:48}; };
+  const CUTS = [[0, T => BASE]];
+  ROUNDS.forEach(R => { CUTS.push([R.drop + 0.9, follow]); CUTS.push([R.boom - 0.9, closeOn(R.victim)]); CUTS.push([R.boom, T => ({e:[0, 3.2, 3.6], c:[0, 0.5, -1.1], fov:54})]); CUTS.push([R.boom + 1.0, T => BASE]); });
+  { const s = SPOT[WIN]; CUTS.push([WINT + 0.02, T => ({e:[s[0]*0.6, 0.9, s[2] + 1.4], c:[s[0], 0.4, s[2]], fov:50})]); }
+  makeScenery(SEED + 81, 6.5, 34, null); makeFlowers(SEED + 82, 260, 0.4, 9);
+  function drawBomb(p, sp, tt){ const Mb = M.trs(p, sp, sp*0.3, 0, [BR, BR, BR]); drawObj(mBall, Mb, [0.07, 0.07, 0.09], 0, {shin:110, rough:0.12});
+    drawObj(mCyl, M.mul(Mb, M.trs([0, 1.35, 0], 0, 0, 0, [0.38, 0.42, 0.38])), [0.25, 0.25, 0.28], 0, {shin:40});
+    drawObj(mCyl, M.mul(Mb, M.trs([0.15, 1.85, 0], 0, 0, -0.5, [0.07, 0.6, 0.07])), [0.55, 0.42, 0.25], 0);
+    const tip = M.mul(Mb, M.trs([0.42, 2.05, 0], 0, 0, 0, [1, 1, 1])); const R2 = rnd(Math.floor(tt*30));
+    for (let i = 0; i < 5; i++) drawObj(mLow, M.mul(tip, M.trs([(R2() - 0.5)*0.5, (R2() - 0.2)*0.5, (R2() - 0.5)*0.5], 0, 0, 0, [0.12 + R2()*0.12, 0.12 + R2()*0.12, 0.12 + R2()*0.12])), i % 2 ? [1, 0.85, 0.2] : [1, 0.45, 0.1], 0, {shin:5}); }
+  STORY = {
+    update(T){ HOLE.x = 0; HOLE.z = 60; HOLE.r = 0; PITK = 1.15; ROADON = 0; for (const b of NAMES) ST[b] = stateOf(b, T); },
+    camera: camCuts(CUTS),
+    shake(T){ let s = 0; for (const R of ROUNDS) { if (T > R.boom && T < R.boom + 0.45) s += 0.09*(1 - seg(T, R.boom, R.boom + 0.45)); if (T > R.land && T < R.land + 0.12) s += 0.02; } return s; },
+    balls(T){ return ST; },
+    extras(T){ const bs = bombState(T); if (bs) drawBomb(bs.p, bs.spin, T); },
+    decals(T){ const bs = bombState(T); if (bs) decal(bs.p[0] + 0.05, bs.p[2] - 0.04, 0.16, 0.25/(1 + bs.p[1])); },
+    overlays(T, VP){ const isOut = (b, T) => OUTT[b] !== undefined && T >= OUTT[b] + 0.3; hud(T, isOut);
+      const R = roundAt(T); if (T >= R.land && T < R.boom) { const left = R.zero - T; const s = Math.max(0, Math.ceil(left/P - 1e-6)); const frac = left/P - Math.floor(left/P);
+        const col = s <= 1 ? '#ff3b3b' : (s <= 3 ? '#ff9a1c' : '#ffffff'); txt(String(s), W/2, H*0.215, 210*U, col, {sc:1 + 0.18*Math.max(0, frac - 0.8)/0.2, stroke:36*U}); }
+      hook(T, L('bom1'), L('bom2'), 0.68);
+      ROUNDS.forEach((Rr, i) => { if (T > Rr.boom && T < Rr.boom + 0.18) { ox.fillStyle = `rgba(255,240,200,${0.85*(1 - seg(T, Rr.boom, Rr.boom + 0.18))})`; ox.fillRect(0, 0, W, H); }
+        banner(T, Rr.boom, Rr.boom + 1.0, L('boom'), 0.45, 220, '#ff9a1c', {rot:-0.07}); outStamp(T, Rr.victim, Rr.boom + 1.0, 0.70);
+        if (i > 0) banner(T, Rr.drop, Rr.drop + 0.8, i === ROUNDS.length - 1 ? L('final') : L('round', {K:i + 1}), 0.33, 100, i === ROUNDS.length - 1 ? '#ffd23a' : '#ffffff');
+        if (i === ROUNDS.length - 1) banner(T, Rr.zero - 2.2*P, Rr.zero - 0.9*P, L('faster'), 0.86, 90, '#ff5a5a'); });
+      winText(T, WIN, WINT, TEND - 1.0); confetti(T, WINT); banner(T, TEND - 1.0, TEND + 0.1, L('yours'), 0.30, 110, '#ffffff'); },
+  };
+};
+
+// ================================================================== режим «Таинственная коробка»: каждый выходит из коробки другим
+MODES.box = function(){
+  const n = NAMES.length, P = PACE; const BX = [0, 0.5, -1.4], BH = 0.5, BTOP = BX[1] + BH;
+  const QUEUE = {}; NAMES.forEach((b, i) => { QUEUE[b] = [-0.82 - i*0.03, -0.3 - i*(n > 5 ? 0.46 : 0.6)]; });
+  const ORDER = shuffle(NAMES.filter(b => b !== WIN)).concat([WIN]);
+  // превращения: у первого не-героя — «кроха» (он потом вернётся мегой)
+  const POOL = shuffle(['giant', 'gold', 'stone', 'flat', 'recolor']); const KIND = {}; const nonHero = ORDER.slice(0, -1); const tinyOne = pick(nonHero);
+  let pi = 0; for (const b of nonHero) { if (b === tinyOne) { KIND[b] = 'tiny'; continue; } let k = POOL[pi % POOL.length]; pi++; if (k === 'giant' && Object.values(KIND).includes('giant')) k = 'gold'; KIND[b] = k; }
+  KIND[WIN] = 'clones';
+  const SLOTS = [[1.05, -0.2], [0.95, -1.3], [0.62, -0.62], [1.18, -0.8], [0.66, -1.85], [1.2, -1.95], [0.5, -2.45]]; const GSLOT = [1.0, -2.75];
+  const TRY = {}; let t = 0.35, si = 0;
+  for (const b of ORDER) { const k = KIND[b], r0 = BALLS[b].r; const tr = {t, kind:k}; tr.r = {tiny:r0*0.42, giant:r0*2.35, flat:r0}[k] || r0;
+    tr.out = k === 'giant' ? GSLOT : (k === 'clones' ? null : SLOTS[si++ % SLOTS.length]);
+    tr.shake = 0.8; tr.open = k === 'clones' ? 2.55 : 1.85; tr.openT = t + tr.open; TRY[b] = tr; t = tr.openT + (k === 'clones' ? 2.4 : 1.45)*P; }
+  const recolTex = {}; for (const b of nonHero) if (KIND[b] === 'recolor') { const c = pick(DEF_COL.filter(c => c !== BALLS[b].base)); recolTex[b] = makeBallTex(SEED + 300 + NAMES.indexOf(b), c, darker(c, 0.72)); }
+  const GOLDT = makeBallTex(SEED + 91, '#ffcf3a', '#e8a600'), STONET = makeBallTex(SEED + 92, '#8d8b88', '#6e6c69', 'stone');
+  const MINI = []; for (let i = 0; i < 6; i++) { const id = 'm' + i; const H0 = BALLS[WIN]; BALLS[id] = {c:H0.c, b:H0.b, base:H0.base, r:H0.r*0.5, seed:SEED + 200 + i, name:H0.name, pitch:H0.pitch*1.7, mat:H0.mat, kind:H0.kind};
+    BALLS[id].T = makeBallTex(BALLS[id].seed, BALLS[id].c, BALLS[id].b, BALLS[id].kind); MINI.push(id); }
+  const MEGA = {t:t + 0.2, r:BALLS[tinyOne].r*4.3, out:[0, -3.35]}; SLOW = [[MEGA.t + 2.05, MEGA.t + 2.75, 0.45]]; TEND = MEGA.t + 5.4;
+  function boxJit(T){ let k = 0, amp = 0.035;
+    for (const b in TRY) { const tr = TRY[b]; if (T > tr.t + tr.shake && T < tr.openT) { k = 1; if (tr.kind === 'clones') amp = 0.06; } }
+    if (T > MEGA.t + 0.8 && T < MEGA.t + 2.05) { k = 1; amp = 0.05 + 0.08*seg(T, MEGA.t + 0.8, MEGA.t + 2.05); }
+    return k ? [Math.sin(T*63)*amp, Math.abs(Math.sin(T*41))*amp*0.6, Math.sin(T*57 + 1)*amp] : [0, 0, 0]; }
+  function lid(T){ let y = 0, rot = 0, gone = false; const opens = []; for (const b in TRY) { opens.push([TRY[b].t + 0.25, 0.5]); opens.push([TRY[b].openT - 0.02, 0.5]); } opens.push([MEGA.t + 0.25, 0.5]);
+    for (const [t0, d] of opens) if (T > t0 && T < t0 + d) { const k = Math.sin(Math.PI*(T - t0)/d); y = Math.max(y, k*0.45); rot = k*0.6; }
+    if (T > MEGA.t + 2.05) { const q = T - MEGA.t - 2.05; y = 6*q; rot = q*7; if (q > 1.2) gone = true; } return {y, rot, gone}; }
+  const ST = {};
+  function stateOf(b, T){ const B = BALLS[b]; let p, face = {eyes:'open', mouth:'smile', look:[0.6, 0]}, sq = 1, roll = 0, r = B.r, tex = null, crown = null, vis = true, shin, rough;
+    if (MINI.includes(b)) { const i = MINI.indexOf(b); const tr = TRY[WIN]; const t0 = tr.openT + 0.05 + i*0.16; const dst = [-0.55 + i*0.22, B.r, 0.05 + (i % 2)*0.18];
+      if (T < t0) return {vis:false, p:[0, 0, 0], T};
+      p = hopK([BX[0], BTOP - 0.1, BX[2]], dst, t0, t0 + 0.55, T, 1.0); if (T > t0 + 0.55) p[1] = B.r + Math.abs(Math.sin((T - t0 - 0.55)*7 + i))*0.12*Math.exp(-(T - t0 - 0.55)*1.2);
+      face = {eyes:'happy', mouth:'open', m:0.5, blush:1}; if (T > MEGA.t + 2.8) face = {eyes:'open', mouth:'o', m:0.6, big:1.3, look:[0, -1]}; return {p, face, sq, vis, roll, T}; }
+    const Q = QUEUE[b], tr = TRY[b]; const qp = [Q[0], r, Q[1]]; const tin0 = tr.t, tin1 = tr.t + 0.45, sink = tr.t + 0.75, oT = tr.openT;
+    if (T < tin0) p = qp;
+    else if (T < tin1) p = hopK(qp, [BX[0], BTOP + r, BX[2]], tin0, tin1, T, 0.7);
+    else if (T < sink) p = [BX[0], lerp(BTOP + r, BTOP - r - 0.05, eIn(seg(T, tin1, sink))), BX[2]];
+    else if (T < oT || !tr.out) { p = [BX[0], 0.3, BX[2]]; vis = false; }
+    else { const R2 = tr.r; const kg = eOut(seg(T, oT, oT + 0.45)); r = lerp(Math.min(R2, 0.2), R2, kg); const dst = [tr.out[0], R2*(tr.kind === 'flat' ? 0.3 : 1), tr.out[1]];
+      p = hopK([BX[0], BTOP + 0.1, BX[2]], dst, oT, oT + 0.55, T, 1.0 + R2); p[1] += (r - R2)*(1 - seg(T, oT, oT + 0.55));
+      if (T > oT + 0.55 && T < oT + 0.8) sq = 1 - 0.25*Math.sin(Math.PI*seg(T, oT + 0.55, oT + 0.8));
+      if (tr.kind === 'gold') { tex = GOLDT; shin = 140; rough = 0.05; } if (tr.kind === 'stone') { tex = STONET; shin = 12; rough = 0.85; } if (tr.kind === 'recolor') tex = recolTex[b];
+      if (tr.kind === 'flat' && T > oT + 0.55) { sq = 0.3; } }
+    if (T < tin0 - 0.4) face = {eyes:'open', mouth:'smile', look:[0.8, -0.2]};
+    if (T > tin0 - 0.4 && T < tin1) face = {eyes:'open', brow:-0.5, mouth:'grin', m:0.3, look:[0.5, 0.4]};
+    if (T > oT && tr.out) { face = {eyes:'open', mouth:'o', m:0.6, big:1.3, look:[0, 0.5]}; if (T > oT + 1.0) face = {eyes:'happy', mouth:'open', m:0.5};
+      if (tr.kind === 'gold' && T > oT + 0.9) { face = {eyes:'happy', mouth:'grin', m:0.4, blush:1}; crown = lerp(0.7, 0, eOut(seg(T, oT + 0.9, oT + 1.3))); }
+      if (tr.kind === 'stone' && T > oT + 1.0) face = {eyes:'open', brow:1, mouth:'flat', look:[0, 0.3]};
+      if (tr.kind === 'flat') face = {eyes:'spiral', mouth:'wavy'};
+      if (tr.kind === 'tiny' && T > oT + 1.0 && T < MEGA.t) face = {eyes:'open', mouth:'flat', brow:1, look:[-0.8, 0]}; }
+    if (b === tinyOne && T >= MEGA.t) { const a = [tr.out[0], tr.r, tr.out[1]];
+      if (T < MEGA.t + 0.45) { r = tr.r; p = hopK(a, [BX[0], BTOP + r, BX[2]], MEGA.t, MEGA.t + 0.45, T, 0.8); face = {eyes:'open', brow:1, mouth:'grin', m:0.3}; }
+      else if (T < MEGA.t + 0.75) { r = tr.r; p = [BX[0], lerp(BTOP + r, BTOP - r, seg(T, MEGA.t + 0.45, MEGA.t + 0.75)), BX[2]]; }
+      else if (T < MEGA.t + 2.05) { vis = false; p = [BX[0], 0.3, BX[2]]; }
+      else { const k = seg(T, MEGA.t + 2.05, MEGA.t + 2.75); r = lerp(0.12, MEGA.r, eOut(k)); p = [lerp(BX[0], MEGA.out[0], eIO(k)), lerp(BTOP, MEGA.r, eIO(k)) + 1.6*4*k*(1 - k), lerp(BX[2], MEGA.out[1], eIO(k))];
+        if (T > MEGA.t + 2.75 && T < MEGA.t + 3.0) sq = 1 - 0.18*Math.sin(Math.PI*seg(T, MEGA.t + 2.75, MEGA.t + 3.0));
+        face = T < MEGA.t + 3.2 ? {eyes:'open', mouth:'o', m:0.7, big:1.2} : {eyes:'open', brow:1, mouth:'teeth', look:[0.4, 0.6]}; } }
+    else if (T > MEGA.t + 2.8 && T > oT && tr.kind !== 'flat') face = {eyes:'open', mouth:'o', m:0.6, big:1.3, sweat:1, look:[-0.3, -1]};
+    if (b === WIN && T > tr.t + 0.75) vis = false;
+    return {p, face, sq, vis, roll, T, r, tex, crown, shin, rough}; }
+  for (const b of ORDER) { const tr = TRY[b], o = tr.openT; vx(b, tr.t + 0.05, 0.35, 'hup');
+    if (tr.out) { const k = tr.kind; const pz = {tiny:2.4, giant:0.55, stone:0.7}[k];
+      vx(b, o + 0.1, 0.6, k === 'gold' ? 'gasp' : 'aaa'); if (pz) VX[VX.length - 1][5] = BALLS[b].pitch*pz/1.1;
+      vx(b, o + 1.0, 0.7, k === 'gold' ? 'yay' : (k === 'flat' ? 'talk' : 'laugh'), 2); if (pz) VX[VX.length - 1][5] = BALLS[b].pitch*pz/1.1; }
+    ev(tr.t, 'jump'); ev(tr.t + 0.45, 'plip'); ev(tr.t + tr.shake, 'rumble', {d:tr.open - tr.shake}); ev(o, 'poof'); ev(o + 0.02, 'boing');
+    const land = {giant:'bigthud', gold:'coin', stone:'crack', flat:'squish'}[tr.kind] || 'plip'; if (tr.out) ev(o + 0.55, land);
+    dust(o, BX[0], BTOP, BX[2], 26, 0.7, 0.8, 0.22, 0.9); if (tr.kind === 'giant') dust(o + 0.55, tr.out[0], 0.05, tr.out[1], 30, 1.0, 0.4, 0.26, 0.3); }
+  { const o = TRY[WIN].openT; for (let i = 0; i < 6; i++) ev(o + 0.05 + i*0.16 + 0.55, 'plip'); ev(o + 0.3, 'found'); [0, 2, 4].forEach((i, k) => VX.push([MINI[i], o + 0.7 + k*0.15, 0.6, 'laugh', 2, BALLS[MINI[i]].pitch])); }
+  vx(tinyOne, MEGA.t + 0.05, 0.4, 'laugh', 2); VX[VX.length - 1][5] = BALLS[tinyOne].pitch*2.2; vx(tinyOne, MEGA.t + 3.25, 1.0, 'laugh', 3); VX[VX.length - 1][5] = BALLS[tinyOne].pitch*0.4;
+  ev(MEGA.t, 'jump'); ev(MEGA.t + 0.45, 'plip'); ev(MEGA.t + 0.8, 'rumble', {d:1.3}); ev(MEGA.t + 2.05, 'poof'); ev(MEGA.t + 2.05, 'whoosh'); ev(MEGA.t + 2.75, 'bigthud'); ev(MEGA.t + 2.9, 'win');
+  dust(MEGA.t + 2.05, BX[0], BTOP, BX[2], 40, 1.1, 1.2, 0.3, 0.9); dust(MEGA.t + 2.75, MEGA.out[0], 0.1, MEGA.out[1], 50, 1.8, 0.6, 0.35, 0.3);
+  ev(0, 'start'); ev(0.02, 'drop'); ev(TEND - 0.6, 'end');
+  const BASE = {e:[0, 2.4, 3.5], c:[0, 0.45, -1.35], fov:56 + (n > 5 ? 4 : 0)};
+  const SHK = T => ({e:[0.3, 1.55, 1.45], c:[0, 0.62, -1.4], fov:52});
+  const closeAt = (x, z, rr) => T => ({e:[x*0.6, rr + 0.75, z + 1.2 + rr*2.0], c:[x, rr*1.05, z], fov:50});
+  const CUTS = [[0, T => BASE]];
+  for (const b of ORDER) { const tr = TRY[b]; CUTS.push([tr.t + 0.8, SHK]);
+    if (tr.out) { CUTS.push([tr.openT + 0.45, tr.kind === 'giant' ? (T => ({e:[1.5, 2.9, tr.out[1] + 2.0], c:[1.0, 0.6, tr.out[1]], fov:54})) : closeAt(tr.out[0], tr.out[1], tr.r)]); CUTS.push([tr.openT + 1.6, T => BASE]); }
+    else { CUTS.push([tr.openT + 0.2, T => ({e:[0, 1.05, 1.6], c:[0, 0.25, -0.4], fov:52})]); CUTS.push([tr.openT + 2.0, T => BASE]); } }
+  CUTS.push([MEGA.t + 0.8, SHK]);
+  CUTS.push([MEGA.t + 2.05, T => { const k = eIO(seg(T, MEGA.t + 2.05, MEGA.t + 2.9)); return {e:[lerp(0.3, 0, k), lerp(1.55, 2.2 + MEGA.r*0.4, k), lerp(1.45, 3.9 + MEGA.r*0.5, k)], c:[0, lerp(0.6, MEGA.r*1.05, k), lerp(-1.4, -2.3, k)], fov:lerp(50, 60, k)}; }]);
+  makeScenery(SEED + 91, 6.0, 34, null); makeFlowers(SEED + 92, 260, 0.5, 9);
+  const RES = {tiny:'tiny', giant:'giant', gold:'gold', stone:'stone', flat:'flat', recolor:'recolor'};
+  STORY = {
+    noFade: false,
+    update(T){ HOLE.x = 0; HOLE.z = 60; HOLE.r = 0; PITK = 1.15; ROADON = 0; for (const b of NAMES.concat(MINI)) ST[b] = stateOf(b, T); },
+    camera: camCuts(CUTS),
+    shake(T){ let s = 0; const j = boxJit(T); s += Math.abs(j[0])*0.25; for (const tt of [MEGA.t + 2.75].concat(ORDER.filter(b => TRY[b].kind === 'giant').map(b => TRY[b].openT + 0.55))) if (T > tt && T < tt + 0.35) s += 0.06*(1 - seg(T, tt, tt + 0.35)); return s; },
+    balls(T){ return ST; },
+    extras(T){ const j = boxJit(T); const c = [BX[0] + j[0], BX[1] + j[1], BX[2] + j[2]]; const purple = hx('#7b3fe4'), rib = hx('#ffd23a');
+      drawObj(mCube, M.trs(c, 0, 0, 0, [BH, BH, BH]), purple, 0, {shin:40, rough:0.4});
+      drawObj(mCube, M.trs(c, 0, 0, 0, [0.09, BH + 0.006, BH + 0.006]), rib, 0, {shin:60}); drawObj(mCube, M.trs(c, 0, 0, 0, [BH + 0.006, BH + 0.006, 0.09]), rib, 0, {shin:60});
+      const Ld = lid(T); if (!Ld.gone) { const lc = [c[0], BTOP + 0.06 + Ld.y + j[1], c[2] - Ld.y*0.3];
+        drawObj(mCube, M.trs(lc, 0, -Ld.rot, 0, [BH + 0.04, 0.06, BH + 0.04]), mulc(purple, 1.12), 0, {shin:40});
+        drawObj(mCube, M.trs(lc, 0, -Ld.rot, 0, [0.1, 0.065, BH + 0.045]), rib, 0); drawObj(mCube, M.trs(lc, 0, -Ld.rot, 0, [BH + 0.045, 0.065, 0.1]), rib, 0);
+        for (const s of [-1, 1]) drawObj(mLow, M.mul(M.trs(lc, 0, -Ld.rot, 0, [1, 1, 1]), M.trs([s*0.1, 0.12, 0], 0, 0, s*0.6, [0.13, 0.07, 0.06])), rib, 0); }
+      for (const b of nonHero) if (KIND[b] === 'gold') { const y = ST[b]; if (y.vis !== false && T > TRY[b].openT + 0.3) { const R2 = rnd(Math.floor(T*12) + NAMES.indexOf(b)); for (let i = 0; i < 6; i++) { const a = R2()*6.28, bb = R2()*3.14; const s = 0.03 + R2()*0.03; const rr = TRY[b].r + 0.1;
+        drawObj(mLow, M.trs([y.p[0] + Math.cos(a)*Math.sin(bb)*rr, y.p[1] + Math.cos(bb)*rr, y.p[2] + Math.sin(a)*Math.sin(bb)*rr], 0, 0, 0, [s, s, s]), [1, 1, 0.75], 0, {shin:5}); } } } },
+    decals(T){ decal(BX[0] + 0.15, BX[2] - 0.1, 0.85, 0.4); },
+    overlays(T, VP){ const j = boxJit(T); const q = proj(VP, [BX[0] + j[0], BX[1] + j[1] + 0.02, BX[2] + BH + 0.01 + j[2]]);
+      if (q[2] > 0.3) { const sz = 0.62/(q[2]*Math.tan(deg(STORY.camera(T).fov)/2))*H/2; const blink = (j[0] !== 0) ? (Math.sin(T*30) > 0 ? '#ffffff' : '#ffd23a') : '#ffd23a'; txt('?', q[0], q[1], sz, blink, {stroke:sz*0.12, maxw:W*3}); }
+      hook(T, L('box1'), L('box2'), 0.17, true);
+      banner(T, 0.25, 1.12, L('waitfor', {N:nm(WIN)}), 0.86, 80, BALLS[WIN].base);
+      for (const b of ORDER) { const tr = TRY[b]; if (tr.out) banner(T, tr.openT + 0.5, tr.openT + 1.55, L(RES[tr.kind]), 0.17, 190, tr.kind === 'gold' ? '#ffd23a' : (tr.kind === 'stone' ? '#c9c6c0' : BALLS[b].base));
+        banner(T, tr.t + tr.shake, tr.openT - 0.05, '???', 0.86, 110, '#ffffff'); }
+      { const tr = TRY[WIN]; banner(T, tr.t - 0.6, tr.t + tr.shake - 0.05, L('guess', {N:nm(WIN)}), 0.86, 90, BALLS[WIN].base); banner(T, tr.openT + 0.6, tr.openT + 2.2, L('clones', {N:nm(WIN)}), 0.17, 150, BALLS[WIN].base); }
+      banner(T, MEGA.t - 0.3, MEGA.t + 0.8, L('rematch1', {N:nm(tinyOne)}), 0.17, 130, '#ffffff'); banner(T, MEGA.t - 0.3, MEGA.t + 0.8, L('rematch2'), 0.17 + 0.075, 130, BALLS[tinyOne].base);
+      banner(T, MEGA.t + 2.9, MEGA.t + 4.0, L('mega', {N:nm(tinyOne)}), 0.15, 170, BALLS[tinyOne].base);
+      if (T > MEGA.t + 4.0) { txt(L('become1'), W/2, H*0.12, 120*U, '#ffffff', {sc:pop(T, MEGA.t + 4.0, 0.3), stroke:24*U}); txt(L('become2'), W/2, H*0.12 + 120*U, 130*U, '#ffd23a', {sc:pop(T, MEGA.t + 4.15, 0.3), stroke:26*U}); } },
+  };
+};
+
+// ================================================================== режим «Рука давит»: огромная перчатка с неба, тень предупреждает, кого раздавит
+MODES.hand = function(){
+  const C = [0, -1.7], RAD = 1.05, P = PACE, n = NAMES.length;
+  // стартовые места без наложений
+  const START = {}; { const pts = []; for (const id of NAMES) { let best = null, bd = -1;
+    for (let k = 0; k < 60; k++) { const a = RG()*6.283, r = Math.sqrt(RG())*RAD; const q = [C[0] + Math.sin(a)*r*1.0, C[1] + Math.cos(a)*r*0.95]; let d = 9; for (const o of pts) d = Math.min(d, Math.hypot(q[0] - o[0], q[1] - o[1])); if (d > bd) { bd = d; best = q; } }
+    pts.push(best); START[id] = best; } }
+  // удары: перед некоторыми проигравшими — промах
+  const SL = []; let t = 1.1, missCount = 0;
+  LOSERS.forEach((id, i) => { const alive = NAMES.filter(x => !SL.some(s => s.hit && s.id === x));
+    if ((i === 0 || RG() < 0.4) && missCount < 2 && alive.length > 2) { const others = alive.filter(x => x !== id); SL.push({id:pick(others), hit:false}); missCount++; }
+    SL.push({id, hit:true}); });
+  SL.push({id:WIN, hit:true, final:true});
+  const WARN = 0.95*P, DROP = 0.2, HOLD = 0.45, RISE = 0.65, MOVE = 0.6;
+  SL.forEach(s => { s.ts = t; s.th = t + WARN + DROP; s.te = s.th + HOLD + RISE; t = s.te + (s.final ? 0 : MOVE + 0.25*P); });
+  const FIN = SL[SL.length - 1]; SLOW = [[FIN.th - 0.32, FIN.th + 0.05, 0.35]];
+  const POP = FIN.th + 1.0, WINEND = POP + 2.6, LOOP = !!CFG.loop, BACK = WINEND; TEND = LOOP ? BACK + 1.9 : WINEND + 1.2;
+  // маршруты шариков: [t, x, z, h]
+  const PATH = {}; for (const id of NAMES) PATH[id] = [[0, START[id][0], START[id][1], 0]];
+  const flat = {}; const cur = id => { const p = PATH[id]; const k = p[p.length - 1]; return [k[1], k[2]]; };
+  SL.forEach((s, si) => { const tp = cur(s.id); s.x = tp[0]; s.z = tp[1];
+    if (!s.hit) { // уворот в сторону
+      let best = null, bd = -1; for (let k = 0; k < 40; k++) { const a = RG()*6.283; const q = [tp[0] + Math.sin(a)*0.85, tp[1] + Math.cos(a)*0.75]; if (Math.hypot(q[0] - C[0], q[1] - C[1]) > RAD + 0.25) continue;
+        let d = Math.hypot(q[0] - s.x, q[1] - s.z); for (const o of NAMES) if (o !== s.id) { const c2 = cur(o); d = Math.min(d, Math.hypot(q[0] - c2[0], q[1] - c2[1])*1.4); } if (d > bd) { bd = d; best = q; } }
+      PATH[s.id].push([s.th - 0.28, tp[0], tp[1], 0], [s.th - 0.02, best[0], best[1], 0.45]); }
+    else { flat[s.id] = s.th; if (!s.final) PATH[s.id].push([s.th - 0.2, tp[0], tp[1], 0], [s.th, tp[0] + (RG() - 0.5)*0.12, tp[1] + 0.08, 0]); }
+    // после удара живые перебегают на новые места
+    if (!s.final) { const t0 = s.te + 0.05; const alive = NAMES.filter(x => !(flat[x] !== undefined && flat[x] <= s.th)); const taken = Object.keys(flat).filter(x => flat[x] <= s.th).map(x => cur(x));
+      const nx = {}; for (const id of shuffle(alive)) { let best = null, bd = -1; for (let k = 0; k < 50; k++) { const a = RG()*6.283, r = Math.sqrt(RG())*RAD; const q = [C[0] + Math.sin(a)*r, C[1] + Math.cos(a)*r*0.95];
+          let d = 9; for (const o of taken) d = Math.min(d, Math.hypot(q[0] - o[0], q[1] - o[1])*0.9); for (const o in nx) d = Math.min(d, Math.hypot(q[0] - nx[o][0], q[1] - nx[o][1])); if (d > bd) { bd = d; best = q; } }
+        nx[id] = best; const c0 = cur(id); PATH[id].push([t0, c0[0], c0[1], 0], [t0 + MOVE*P, best[0], best[1], 0.18]); } } });
+  function at(id, T){ const p = PATH[id]; if (T <= p[0][0]) return [p[0][1], p[0][2], 0];
+    for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; if (T < b[0]) { const u = seg(T, a[0], b[0]), e = eIO(u); return [lerp(a[1], b[1], e), lerp(a[2], b[2], e), b[3]*4*u*(1 - u), u]; } }
+    const k = p[p.length - 1]; return [k[1], k[2], 0]; }
+  // рука
+  function hand(T){ for (const s of SL) { if (T < s.ts || T > s.te + 0.05) continue; let y, k = 0;
+      if (T < s.th - DROP) { k = seg(T, s.ts, s.th - DROP); y = lerp(7.5, 1.9, eOut(k)) + Math.sin(T*5)*0.05; }
+      else if (T < s.th) y = lerp(1.9, 0, eIn(seg(T, s.th - DROP, s.th)));
+      else if (T < s.th + HOLD) y = 0;
+      else y = lerp(0, 8, eIn(seg(T, s.th + HOLD, s.te)));
+      return {s, y, k}; } return null; }
+  const ST = {}; const outT = {}; for (const s of SL) if (s.hit && !s.final) outT[s.id] = s.th + 0.55;
+  function stateOf(id, T){ const B = BALLS[id], r = B.r; const q = at(id, T); let p = [q[0], r + q[2], q[1]], sq = 1, roll = 0, face = {eyes:'open', mouth:'smile', look:[0, 0.1]}, crown = null, sx = 1;
+    const h = hand(T); const fl = flat[id];
+    if (q[3] !== undefined && q[2] > 0.01) roll = 0;
+    if (fl !== undefined && T >= fl && !(id === WIN && T >= POP) && !(LOOP && T >= BACK + 0.1)) { sq = 0.3; p[1] = r*0.3; face = {eyes:'spiral', mouth:'wavy'};
+      if (T < fl + 0.12) { sq = lerp(1, 0.3, seg(T, fl - 0.02, fl + 0.06)); p[1] = r*sq; } }
+    else if (h && h.s.id === id && T < h.s.th) { face = {eyes:'open', mouth:'o', m:0.55, big:1.3, sweat:1, look:[0, -1]}; if (!h.s.hit && T > h.s.th - 0.3) face = {eyes:'open', brow:1, mouth:'grin', m:0.3}; }
+    else if (h) { const tp = [h.s.x, 0, h.s.z]; face = {eyes:'open', mouth:T < h.s.th ? 'o' : 'grin', m:T < h.s.th ? 0.3 : 0.3, look:faceLook(p, tp)}; }
+    if (id === WIN && T >= POP) { const k = seg(T, POP, POP + 0.35); sq = lerp(0.3, 1, eOut(k)) + 0.15*Math.sin(k*Math.PI*2)*(1 - k); p[1] = r*sq + 0.25*Math.sin(Math.PI*k); face = {eyes:'happy', mouth:'open', m:0.6, blush:1};
+      crown = T > POP + 0.5 ? lerp(0.7, 0, eOut(seg(T, POP + 0.5, POP + 1.0))) : null; }
+    if (LOOP && T >= BACK) { const i = NAMES.indexOf(id), t0 = BACK + 0.1 + i*0.06, t1 = t0 + 0.9; const k = seg(T, t0, t1); const s0 = [q[0], q[1]], s1 = START[id];
+      p = [lerp(s0[0], s1[0], eIO(k)), r + 0.6*4*k*(1 - k), lerp(s0[1], s1[1], eIO(k))]; sq = 1; crown = null; face = T < t1 ? {eyes:'open', mouth:'o', m:0.6, big:1.2} : (T < TEND - 0.5 ? {eyes:'spiral', mouth:'wavy'} : {eyes:'open', mouth:'smile', look:[0, 0.1]}); }
+    return {p, sq, roll, face, crown, T}; }
+  // голоса, звуки, пыль
+  SL.forEach(s => { vx(s.id, s.ts + 0.25, 0.4, 'gasp'); if (s.hit) { vx(s.id, s.th - 0.35, 0.33, 'nooo'); const lf = NAMES.filter(x => x !== s.id && !(flat[x] !== undefined && flat[x] <= s.th)); if (lf.length && RG() < 0.7 && !s.final) vx(pick(lf), s.th + 0.75, 0.6, 'laugh', 2); }
+    else { vx(s.id, s.th - 0.25, 0.3, 'hup'); vx(s.id, s.th + 0.6, 0.7, 'laugh', 2); }
+    ev(s.ts, 'whoosh'); ev(s.th, 'bigthud'); if (s.hit) ev(s.th + 0.02, 'squish'); else ev(s.th - 0.25, 'jump');
+    dust(s.th, s.x, 0.05, s.z, 40, 1.15, 0.35, 0.24, 0.4); if (s.hit && !s.final) ev(outT[s.id], 'found'); });
+  vx(WIN, POP + 0.3, 0.9, 'yay'); ev(POP, 'boing'); ev(POP + 0.4, 'win');
+  if (LOOP) for (let i = 0; i < n; i++) ev(BACK + 0.1 + i*0.06, 'boing');
+  ev(0, 'start'); ev(0.02, 'drop'); ev(TEND - 0.5, 'end');
+  const BASE = {e:[0, 4.4, 1.6], c:[0, 0.0, -1.75], fov:54};
+  const CUTS = [[0, T => BASE]];
+  SL.forEach((s, i) => { if (s.hit) { CUTS.push([s.th - 0.12, T => ({e:[s.x + 1.2, 1.25, s.z + 2.3], c:[s.x, 0.3, s.z], fov:52})]); CUTS.push([s.te - 0.25, T => BASE]); } });
+  CUTS.push([FIN.th - 0.6, T => ({e:[FIN.x + 0.6, 1.3, FIN.z + 2.0], c:[FIN.x, 0.6, FIN.z], fov:54})]);
+  CUTS.push([FIN.te, T => ({e:[FIN.x*0.5 + 0.3, 0.8, FIN.z + 1.6], c:[FIN.x, 0.35, FIN.z], fov:50})]);
+  if (LOOP) CUTS.push([BACK, T => { const k = eIO(seg(T, BACK, BACK + 1.2)); return {e:L3([FIN.x*0.5 + 0.3, 0.8, FIN.z + 1.6], BASE.e, k), c:L3([FIN.x, 0.35, FIN.z], BASE.c, k), fov:lerp(50, 56, k)}; }]);
+  makeScenery(SEED + 61, 6.5, 34, null); makeFlowers(SEED + 62, 260, 0.3, 9);
+  const GLOVE = [0.97, 0.97, 0.97], CUFF = [0.86, 0.86, 0.92], SLEEVE = hx('#2b3a67');
+  function drawHand(h){ const s = h.s; const press = (h.y === 0) ? 0.94 : 1; const base = M.trs([s.x, h.y, s.z], 0, 0, 0, [1.0, 1.0*press, 1.0]);
+    const part = (m, p, yaw, pitch, roll, sc, col) => drawObj(m, M.mul(base, M.trs(p, yaw, pitch, roll, sc)), col, 0, {shin:30, rough:0.5});
+    part(mBall, [0, 0.17, 0], 0, 0, 0, [0.48, 0.17, 0.5], GLOVE);
+    for (let i = 0; i < 4; i++) { const x = -0.28 + i*0.19; const wig = Math.sin(h.s.ts*7 + i + h.k*9)*0.08*(h.k < 1 ? 1 : 0); part(mBall, [x*1.05, 0.15, 0.6 + (i === 1 || i === 2 ? 0.04 : 0)], x*0.35, wig, 0, [0.095, 0.1, 0.26], GLOVE); }
+    part(mBall, [-0.5, 0.16, 0.18], -0.9, 0, 0, [0.1, 0.1, 0.24], GLOVE);
+    part(mCyl, [0, 0.2, -0.42], 0, Math.PI/2, 0, [0.36, 0.2, 0.36], CUFF);
+    part(mCyl, [0, 12.2, -0.55], 0, 0, 0, [0.3, 12.0, 0.3], SLEEVE);
+    part(mBall, [0, 0.2, -0.55], 0, 0, 0, [0.3, 0.12, 0.3], CUFF); }
+  STORY = {
+    noFade: LOOP,
+    update(T){ HOLE.x = 0; HOLE.z = 60; HOLE.r = 0; PITK = 1.15; ROADON = 0; for (const id of NAMES) ST[id] = stateOf(id, T); },
+    camera: camCuts(CUTS),
+    shake(T){ for (const s of SL) if (T > s.th && T < s.th + 0.3) return 0.07*(1 - seg(T, s.th, s.th + 0.3)); return 0; },
+    balls(T){ return ST; },
+    extras(T){ const h = hand(T); if (h) drawHand(h); },
+    decals(T){ const h = hand(T); if (h && h.y > 0.02) { const k = clamp(1 - h.y/7.5, 0, 1); decal(h.s.x, h.s.z, 0.75*(0.5 + 0.5*k), 0.15 + 0.5*k*k); } },
+    overlays(T, VP){ const isOut = (id, T) => outT[id] !== undefined && T >= outT[id] && !(LOOP && T > BACK + 0.6); hud(T, isOut);
+      hook(T, L('hand1'), L('hand2'));
+      for (const s of SL) { if (s.hit && !s.final) outStamp(T, s.id, outT[s.id]); if (!s.hit) banner(T, s.th + 0.05, s.th + 1.0, L('miss'), 0.30, 150, '#ffffff', {rot:-0.05}); }
+      banner(T, FIN.ts, FIN.th - 0.3, L('last'), 0.86, 90, '#ffffff');
+      banner(T, POP + 0.1, POP + 1.2, L('unsq'), 0.30, 120, '#ffd23a', {rot:-0.04}); winText(T, WIN, POP + 1.2, WINEND); confetti(T, POP + 0.3);
+      if (LOOP) banner(T, BACK + 0.5, TEND + 0.1, L('again'), 0.205, 130, '#ffd23a'); else banner(T, WINEND, TEND + 0.1, L('yours'), 0.30, 110, '#ffffff'); },
+  };
+};
+
+// ================================================================== режим «Яма»: по очереди прыгают через яму, кто не допрыгнул — падает
+MODES.pit = function(){
+  const HC = [0, -1.3], HR = 0.95, FAR = HC[1] - HR, NEAR = HC[1] + HR;   // дальний и ближний край
+  const n = NAMES.length, row = Math.ceil(n/2) > 4 ? 4 : Math.ceil(n/2);
+  const Q = {}; NAMES.forEach((id, i) => { const r = Math.floor(i/row), j = i % row, m = Math.min(row, n - r*row); Q[id] = [(j - (m - 1)/2)*0.64, BALLS[id].r, FAR - 0.85 - r*0.62]; });
+  const ORDER = LOSERS.concat([WIN]);
+  // исходы проигравших: первый — просто не долетел, предпоследний — «почти»
+  const KINDS = ORDER.map((id, i) => id === WIN ? 'win' : (i === 0 ? 'short' : (i === ORDER.length - 2 ? 'edge' : pick(['short', 'bounce', 'edge', 'wall']))));
+  const P = PACE; let t = 0.7; const AT = {};
+  ORDER.forEach((id, i) => { const k = KINDS[i]; const a = {t, k}; a.walk = t; a.ready = t + 0.6*P; a.jump = t + 1.0*P; a.fl = k === 'win' ? 0.95 : 0.72; a.land = a.jump + a.fl;
+    if (k === 'edge') { a.tip = a.land + 0.9*P; a.fall = a.tip + 0.35; } else if (k === 'bounce') { a.fall = a.land + 0.45; } else if (k === 'short') { a.fall = a.land; } else if (k === 'wall') { a.fall = a.land + 0.15; }
+    a.end = k === 'win' ? a.land : a.fall + 1.0*P; AT[id] = a; t = a.end; });
+  const AW = AT[WIN]; SLOW = [[AW.jump + 0.12, AW.jump + AW.fl - 0.12, 0.38]];
+  const WINEND = AW.land + 2.6; const LOOP = !!CFG.loop; const BACK = WINEND; TEND = LOOP ? BACK + 2.3 : WINEND + 1.4;
+  const S0 = id => [0, BALLS[id].r, FAR - 0.32];
+  const outT = {}; for (const id of LOSERS) outT[id] = AT[id].fall + 0.45;
+  function posOf(id, T){ const a = AT[id], r = BALLS[id].r, q = Q[id], s = S0(id); let p = q.slice(), roll = 0, sq = 1;
+    if (T < a.walk) { return {p, roll, sq}; }
+    if (T < a.ready) { p = hopK(q, s, a.walk, a.ready, T, 0.12); roll = -eIO(seg(T, a.walk, a.ready))*6.283; return {p, roll, sq}; }
+    if (T < a.jump) { p = s; sq = 1 - 0.28*Math.sin(Math.PI*seg(T, a.ready, a.jump)); return {p, roll, sq}; }
+    const k = a.k; const LZ = {win:NEAR + 0.95, short:HC[1] - 0.1, edge:NEAR + 0.08, bounce:NEAR + 0.2, wall:NEAR - 0.12}[k];
+    const LY = {win:r, short:r, edge:r, bounce:r, wall:r - 0.32}[k]; const H = {win:1.5, short:0.9, edge:1.0, bounce:1.05, wall:0.6}[k];
+    if (T < a.land) { const u = seg(T, a.jump, a.land); p = [0, lerp(s[1], LY, u) + H*4*u*(1 - u), lerp(s[2], LZ, u)]; roll = -u*6.283; return {p, roll, sq}; }
+    if (k === 'win') { p = [0, r, NEAR + 0.95]; sq = T < a.land + 0.25 ? 1 - 0.25*Math.sin(Math.PI*seg(T, a.land, a.land + 0.25)) : 1; return {p, roll, sq}; }
+    if (k === 'short' || k === 'wall') { const q2 = Math.max(0, T - a.fall); p = [0, LY - 0.5*G*q2*q2, LZ - (k === 'wall' ? q2*0.4 : 0)]; roll = -9 - q2*7; return {p, roll, sq}; }
+    if (k === 'edge') { if (T < a.tip) { const w = Math.sin((T - a.land)*9)*Math.exp(-(T - a.land)*0.6); p = [0, r, NEAR + 0.08 - Math.max(0, w)*0.06]; roll = w*0.5; return {p, roll, sq, teeter:true}; }
+      const q2 = T - a.tip; const z = NEAR + 0.08 - q2*0.9; const yy = T < a.fall ? r : r - 0.5*G*(T - a.fall)*(T - a.fall); p = [0, yy, z]; roll = q2*6; return {p, roll, sq}; }
+    if (k === 'bounce') { if (T < a.fall) { const u = seg(T, a.land, a.fall); p = [0, r + 0.45*4*u*(1 - u), lerp(NEAR + 0.2, NEAR - 0.45, u)]; roll = u*4; return {p, roll, sq}; }
+      const q2 = T - a.fall; p = [0, r - 0.5*G*q2*q2, NEAR - 0.45 - q2*0.3]; roll = 4 + q2*6; return {p, roll, sq}; }
+    return {p, roll, sq}; }
+  // возврат по кругу: все вылетают из ямы обратно в очередь
+  function backPos(id, T){ const i = NAMES.indexOf(id), d = i*0.09, q = Q[id]; const t0 = BACK + d, t1 = BACK + 0.9 + d, t2 = BACK + 1.4 + d;
+    const from = id === WIN ? [0, BALLS[id].r, NEAR + 0.95] : [0, -9, HC[1]];
+    if (T < t0) return {p:from, roll:0, sq:1};
+    if (id === WIN) { return {p:hopK(from, q, t0, t2, T, 1.2), roll:-seg(T, t0, t2)*8, sq:1}; }
+    if (T < t1) return {p:[lerp(0, q[0], seg(T, t0, t1))*0.5, lerp(-9, 2.2, eOut(seg(T, t0, t1))), lerp(HC[1], q[2], seg(T, t0, t1)*0.6)], roll:(T - t0)*10, sq:1};
+    if (T < t2) { const k = seg(T, t1, t2); return {p:[lerp(q[0]*0.5, q[0], k), lerp(2.2, q[1], eIn(k)), lerp(lerp(HC[1], q[2], 0.6), q[2], k)], roll:(T - t0)*10, sq:1}; }
+    return {p:q.slice(), roll:0, sq:1 - 0.22*Math.sin(Math.PI*seg(T, t2, t2 + 0.25))}; }
+  const ST = {};
+  function cur(T){ for (const id of ORDER) { const a = AT[id]; if (T >= a.t && T < a.end) return id; } return null; }
+  function stateOf(id, T){ const a = AT[id]; let o = LOOP && T >= BACK ? backPos(id, T) : posOf(id, T); const c = cur(T);
+    let face = {eyes:'open', mouth:'smile', look:[0, 0.1]}, crown = null;
+    if (LOOP && T >= BACK) { const i = NAMES.indexOf(id); face = T < BACK + 1.4 + i*0.09 ? {eyes:'open', mouth:'o', m:0.7, big:1.25} : (T < TEND - 0.5 ? {eyes:'spiral', mouth:'wavy'} : face); }
+    else if (T < a.walk) { if (c && c !== id) { const cp = posOf(c, T).p; face = {eyes:'open', mouth:'grin', m:0.15, look:faceLook(o.p, cp)}; const ca = AT[c]; if (T > ca.fall && T < ca.fall + 0.8 && ca.k !== 'win') face = {eyes:'open', mouth:'o', m:0.5, big:1.15, look:[0, 0.5]}; if (ca.k === 'win' && T > ca.land) face = {eyes:'open', mouth:'o', m:0.5, big:1.2, look:[0, 0.2]}; } }
+    else if (T < a.jump) face = {eyes:'open', brow:1, mouth:'grin', m:0.3, look:[0, 0.4]};
+    else if (T < a.land) face = {eyes:'open', mouth:'o', m:0.6, big:1.2, look:[0, 0.6]};
+    else if (a.k === 'win') { face = {eyes:'happy', mouth:'open', m:0.6, blush:1}; crown = lerp(0.7, 0, eOut(seg(T, a.land + 0.3, a.land + 0.8))); if (T < a.land + 0.3) crown = null; }
+    else if (o.teeter) face = {eyes:'open', mouth:'o', m:0.5, big:1.3, sweat:1, look:[0, 0.9]};
+    else face = {eyes:'open', mouth:'o', m:0.8, big:1.3, pupil:0.5, look:[0, -0.7]};
+    if (o.p[1] < -11) return {vis:false, p:o.p, T};
+    return {p:o.p, roll:o.roll, sq:o.sq, face, crown, T, holeTop:0.0}; }
+  // голоса и звуки
+  for (const id of ORDER) { const a = AT[id]; vx(id, a.ready - 0.05, 0.35, 'hup');
+    if (a.k === 'win') { vx(id, a.land + 0.25, 0.9, 'yay'); } else { if (a.k === 'edge') vx(id, a.land + 0.1, 0.5, 'gasp'); vx(id, a.fall, 1.0, 'aaa');
+      const others = NAMES.filter(x => x !== id && AT[x].walk > a.fall); if (others.length && RG() < 0.6) vx(pick(others), a.fall + 0.6, 0.6, 'laugh', 2); } }
+  for (const id of ORDER) { const a = AT[id]; ev(a.jump, 'jump'); if (a.k === 'win') { ev(a.land, 'thud'); ev(a.land + 0.3, 'win'); } else { if (a.k !== 'short') ev(a.land, a.k === 'wall' ? 'bump' : 'thud'); if (a.k === 'bounce') ev(a.land, 'boing'); ev(a.fall, 'fall', {who:id}); ev(outT[id], 'found'); } }
+  if (LOOP) { for (let i = 0; i < n; i++) ev(BACK + i*0.09, 'boing'); }
+  ev(0, 'start'); ev(0.02, 'drop'); ev(TEND - 0.5, 'end');
+  const BASE = {e:[0, 3.1, 0.55], c:[0, -0.15, -3.0], fov:58};
+  const follow = id => T => { const p = posOf(id, T).p; const y = Math.max(-1.6, p[1]); return {e:[2.3, 1.05 + Math.max(0, y)*0.4, p[2] + 0.9], c:[0, y*0.7 + 0.1, p[2] - 0.1], fov:50}; };
+  const CUTS = [[0, T => BASE]];
+  ORDER.forEach(id => { const a = AT[id]; CUTS.push([a.ready - 0.1, follow(id)]); if (a.k !== 'win') CUTS.push([a.fall + 0.75, T => BASE]); });
+  CUTS.push([AW.land + 0.15, T => ({e:[0.35, 0.85, NEAR + 2.2], c:[0, 0.4, NEAR + 0.95], fov:50})]);
+  if (LOOP) CUTS.push([BACK + 0.2, T => { const k = eIO(seg(T, BACK + 0.2, BACK + 1.4)); return {e:L3([0.35, 0.85, NEAR + 2.2], BASE.e, k), c:L3([0, 0.4, NEAR + 0.95], BASE.c, k), fov:lerp(50, 52, k)}; }]);
+  makeScenery(SEED + 51, 6.5, 34, null); makeFlowers(SEED + 52, 240, 1.2, 9);
+  for (const id of LOSERS) dust(AT[id].land, 0, 0.05, NEAR, 10, 0.4, 0.3, 0.15, 0.3);
+  dust(AW.land, 0, 0.05, NEAR + 0.95, 24, 0.8, 0.4, 0.2, 0.3);
+  STORY = {
+    noFade: LOOP,
+    update(T){ HOLE.x = HC[0]; HOLE.z = HC[1]; HOLE.r = HR; PITK = 1.25; ROADON = 0; for (const id of NAMES) ST[id] = stateOf(id, T); },
+    camera: camCuts(CUTS), pitDepth: 12,
+    shake(T){ return (T > AW.land && T < AW.land + 0.2) ? 0.03 : 0; },
+    balls(T){ return ST; }, extras(T){},
+    overlays(T, VP){ const isOut = (id, T) => outT[id] !== undefined && T >= outT[id] && !(LOOP && T > BACK + 1.0); hud(T, isOut);
+      hook(T, L('pit1'), L('pit2'));
+      for (const id of LOSERS) { outStamp(T, id, outT[id]); if (AT[id].k === 'edge') banner(T, AT[id].land + 0.1, AT[id].tip, L('almost'), 0.86, 90, '#ffffff'); }
+      winText(T, WIN, AW.land + 0.3, WINEND); confetti(T, AW.land + 0.3);
+      if (LOOP) { banner(T, BACK + 0.9, TEND + 0.1, L('again'), 0.205, 130, '#ffd23a'); } else banner(T, WINEND, TEND + 0.1, L('yours'), 0.30, 110, '#ffffff'); },
+  };
+};
+
+// ================================================================== режим «Падающие плитки»: кто последний остался на плитке — победил
+MODES.tiles = function(){
+  const n = NAMES.length, GN = n <= 5 ? 3 : 4, SP = GN === 3 ? 0.95 : 0.84, HT = SP*0.465, P = PACE;
+  const TL = id => [((id % GN) - (GN - 1)/2)*SP, (Math.floor(id/GN) - (GN - 1)/2)*SP];
+  const NT = GN*GN; const TCOL = ['#ffe9a8', '#bfe7ff', '#ffc9e4', '#c9f2c2', '#fff4d6', '#d9ccff', '#ffd6b0', '#c4f0ec', '#f6f0ff'];
+  const TILE = {};                      // id -> [warn, fall]
+  const ROUTE = {}; const at0 = shuffle([...Array(NT).keys()]); NAMES.forEach((b, i) => { ROUTE[b] = [[0, at0[i], 0, 0, 0]]; });
+  const where = b => ROUTE[b][ROUTE[b].length - 1][1];
+  const aliveTiles = () => [...Array(NT).keys()].filter(i => !TILE[i]);
+  const adj = (a, b) => Math.abs(a % GN - b % GN) + Math.abs(Math.floor(a/GN) - Math.floor(b/GN));
+  const OUT = {}; const ALIVE = new Set(NAMES);
+  const occ = (tile, except) => [...ALIVE].filter(b => b !== except && where(b) === tile).length;
+  function hopAway(b, D, tw){ const opts = aliveTiles().filter(i => !D.includes(i) && occ(i, b) < 2); if (!opts.length) return false;
+    opts.sort((x, y) => (adj(where(b), x) + occ(x, b)*1.5 + RG()*0.8) - (adj(where(b), y) + occ(y, b)*1.5 + RG()*0.8)); const to = opts[0]; const sh = occ(to, b) ? 0.17 : 0;
+    // кто уже стоит на плитке — сдвигаем в сторону
+    for (const o of ALIVE) if (o !== b && where(o) === to) ROUTE[o].push([tw + 0.55, to, -sh, -0.04, 0], [tw + 0.7, to, -sh, -0.04, 0]);
+    ROUTE[b].push([tw + 0.3 + RG()*0.15, where(b), 0, 0, 0], [tw + 0.85, to, sh, 0.04, 0.5]); return true; }
+  let t = 0.35;
+  // 1) учебный: падает пустая плитка
+  { const empty = aliveTiles().filter(i => occ(i) === 0); const e = pick(empty); TILE[e] = [t, t + 0.8*P]; t += 1.6*P; }
+  const EL = [];
+  for (const L of LOSERS) {
+    if (RG() < 0.45) { const empty = aliveTiles().filter(i => occ(i) === 0); if (empty.length && aliveTiles().length - 1 >= ALIVE.size + 1) { const e = pick(empty); TILE[e] = [t, t + 0.8*P]; t += 1.3*P; } }
+    const tw = t, tf = t + 0.9*P; const D = [where(L)];
+    // иногда падает ещё и соседняя плитка с другим шариком — тот успевает отпрыгнуть
+    const others = [...ALIVE].filter(b => b !== L && where(b) !== where(L) && !(b === WIN && RG() < 0.5));
+    if (others.length && RG() < 0.5 && aliveTiles().length - 2 >= ALIVE.size) D.push(where(pick(others)));
+    // проигравший иногда прыгает — но на плитку, которая тоже падает
+    let jumpFail = false; if (RG() < 0.4 && aliveTiles().length - D.length - 1 >= ALIVE.size - 1) { const nb = aliveTiles().filter(i => !D.includes(i) && occ(i) === 0 && adj(i, where(L)) === 1); if (nb.length) { const x = pick(nb); D.push(x); jumpFail = x; } }
+    for (const d of D) TILE[d] = [tw, tf];
+    for (const b of [...ALIVE]) if (b !== L && D.includes(where(b))) hopAway(b, D, tw);
+    if (jumpFail !== false) ROUTE[L].push([tw + 0.45, where(L), 0, 0, 0], [tw + 0.85, jumpFail, 0, 0, 0.5]);
+    OUT[L] = tf; ALIVE.delete(L); EL.push({id:L, tw, tf, jumpFail: jumpFail !== false}); t = tf + 1.0*P; }
+  // финал: остаётся одна плитка
+  const FINW = t, FINF = t + 1.0*P; for (const i of aliveTiles()) if (i !== where(WIN)) TILE[i] = [FINW, FINF];
+  const WINT = FINF + 0.5, LOOP = !!CFG.loop; const LAST = where(WIN);
+  let BACK; if (LOOP) { TILE[LAST] = [WINT + 2.0, WINT + 2.6]; BACK = WINT + 3.6; TEND = BACK + 2.6; } else { BACK = 99; TEND = WINT + 3.2; }
+  SLOW = [];
+  // высота и тряска плиток
+  function tileY(id, T){ const w = TILE[id]; if (LOOP && T >= BACK) { const k = seg(T, BACK + 0.15 + id*0.04, BACK + 1.0 + id*0.04); return lerp(-14, 0, eOut(k)); }
+    if (!w || T < w[1]) return 0; const q = T - w[1]; return -0.5*G*q*q; }
+  function tileWarn(id, T){ const w = TILE[id]; return w && T >= w[0] && T < w[1] && T < BACK ? seg(T, w[0], w[0] + 0.15) : 0; }
+  function tileJit(id, T){ const k = tileWarn(id, T); return k ? [Math.sin(T*71 + id)*0.025*k, Math.sin(T*59 + id*2)*0.02*k] : [0, 0]; }
+  const tTop = (b, id, T, dx, dz) => { const [x, z] = TL(id); const j = tileJit(id, T); return [x + (dx || 0) + j[0], BALLS[b].r + tileY(id, T), z + (dz || 0) + j[1]]; };
+  function routePos(b, T){ const R = ROUTE[b]; let i = 0; while (i < R.length - 1 && T >= R[i + 1][0]) i++;
+    const a = R[i]; const pa = tTop(b, a[1], T, a[2], a[3]); if (i === R.length - 1 || T < a[0]) return pa;
+    const c = R[i + 1]; const k = seg(T, a[0], c[0]); const pb = tTop(b, c[1], T, c[2], c[3]); const e = eIO(k);
+    const p = [lerp(pa[0], pb[0], e), lerp(pa[1], pb[1], e), lerp(pa[2], pb[2], e)]; if (c[4]) p[1] += c[4]*4*k*(1 - k); return p; }
+  const curTile = (b, T) => { const R = ROUTE[b]; let i = 0; while (i < R.length - 1 && T >= R[i + 1][0]) i++; return R[i][1]; };
+  const START = {}; for (const b of NAMES) START[b] = tTop(b, ROUTE[b][0][1], 0, 0, 0);
+  const ST = {};
+  function stateOf(b, T){ let p, face = {eyes:'open', mouth:'smile', look:[0, 0.2]}, sq = 1, crown = null, roll = 0;
+    if (!(LOOP && T >= BACK)) { p = routePos(b, T); const tl = curTile(b, T); const out = b === WIN ? (LOOP ? TILE[LAST][1] : 99) : OUT[b];
+      if (tileWarn(tl, T)) face = {eyes:'open', mouth:'o', m:0.5, big:1.25, sweat:1, look:[0, 0.9]};
+      const R = ROUTE[b]; for (let i = 1; i < R.length; i++) if (R[i][4] && T > R[i - 1][0] && T < R[i][0]) face = {eyes:'open', brow:1, mouth:'grin', m:0.3, look:[0, 0.5]};
+      if (T >= out - 0.02) face = {eyes:'open', mouth:'o', m:0.8, big:1.3, pupil:0.5, look:[0, -0.6]};
+      if (b === WIN && T >= WINT && T < (LOOP ? TILE[LAST][0] : 99)) { face = {eyes:'happy', mouth:'open', m:0.6, blush:1}; crown = lerp(0.8, 0, eOut(seg(T, WINT + 0.2, WINT + 0.7))); }
+      if (b === WIN && LOOP && T >= TILE[LAST][0] && T < TILE[LAST][1]) { face = {eyes:'open', mouth:'o', m:0.6, big:1.3, sweat:1, look:[0, 0.9]}; crown = 0; } }
+    else { const i = NAMES.indexOf(b), d = i*0.08, S0 = START[b]; const t0 = BACK + d, t1 = BACK + 0.95 + d, t2 = BACK + 1.45 + d;
+      if (T < t0) p = [S0[0], -13, S0[2]]; else if (T < t1) p = [S0[0]*0.6, lerp(-13, 2.6, eOut(seg(T, t0, t1))), S0[2]*0.6];
+      else if (T < t2) { const k = seg(T, t1, t2); p = [lerp(S0[0]*0.6, S0[0], k), lerp(2.6, S0[1], eIn(k)), lerp(S0[2]*0.6, S0[2], k)]; roll = (1 - k)*6.283; }
+      else { p = S0.slice(); sq = 1 - 0.25*Math.sin(Math.PI*seg(T, t2, t2 + 0.25)); }
+      face = T < t2 ? {eyes:'open', mouth:'o', m:0.8, big:1.3} : (T < TEND - 0.5 ? {eyes:'spiral', mouth:'wavy'} : {eyes:'open', mouth:'smile', look:[0, 0.2]}); }
+    if (p[1] < -13) return {vis:false, p, T};
+    return {p, face, sq, roll, crown, T, holeTop:0.0}; }
+  // голоса и звуки
+  for (const e of EL) { vx(e.id, e.tw + 0.1, 0.4, 'gasp'); vx(e.id, e.tf, 1.0, 'aaa'); const lf = NAMES.filter(x => x !== e.id && (OUT[x] === undefined || OUT[x] > e.tf)); if (lf.length && RG() < 0.6) vx(pick(lf), e.tf + 0.5, 0.6, 'laugh', 2); }
+  for (const b of NAMES) { const R = ROUTE[b]; for (let i = 1; i < R.length; i++) if (R[i][4]) { vx(b, R[i - 1][0], 0.3, 'hup'); ev(R[i - 1][0], 'jump'); } }
+  vx(WIN, WINT + 0.1, 0.9, 'yay'); ev(WINT, 'win');
+  if (LOOP) { vx(WIN, TILE[LAST][0] + 0.05, 0.4, 'gasp'); vx(WIN, TILE[LAST][1], 1.0, 'aaa'); for (let i = 0; i < n; i++) { ev(BACK + i*0.08, 'boing'); ev(BACK + 1.45 + i*0.08, 'thud'); } }
+  for (const id in TILE) { const [w, f] = TILE[id]; if (w < TEND) { ev(w, 'rumble', {d:0.8}); ev(w + 0.05, 'tick'); ev(f, 'crack'); } }
+  for (const e of EL) { ev(e.tf, 'fall', {who:e.id}); ev(e.tf + 0.35, 'found'); }
+  ev(0, 'start'); ev(0.02, 'drop'); ev(TEND - 0.5, 'end');
+  const span = GN*SP; const BASE = {e:[0, 3.9 + span*0.45, 3.2 + span*0.3], c:[0, -0.5, -0.75], fov:50};
+  const CUTS = [[0, T => BASE]];
+  EL.forEach((e, i) => { const [x, z] = TL(ROUTE[e.id][0][1] === undefined ? 0 : (() => { const R = ROUTE[e.id]; let k = 0; while (k < R.length - 1 && e.tw >= R[k + 1][0]) k++; return R[k][1]; })());
+    const side = i % 2 ? 1 : -1; CUTS.push([e.tw - 0.15, T => ({e:[x + side*1.5, 1.6, z + 2.2], c:[x, Math.max(-1.1, ST[e.id].p[1]*0.6) + 0.05, z], fov:52})]); CUTS.push([e.tf + 0.9, T => BASE]); });
+  { const [x, z] = TL(LAST); CUTS.push([FINW - 0.1, T => ({e:[0, 5.2, 1.6], c:[0, -0.3, -0.3], fov:48})]); CUTS.push([WINT - 0.1, T => ({e:[x + 0.5, 0.9, z + 1.3], c:[x, 0.35, z], fov:50})]);
+    if (LOOP) { CUTS.push([TILE[LAST][0] - 0.1, T => { const y = Math.max(-4, ST[WIN].p[1]); return {e:[x + 1.4, 2.0, z + 1.9], c:[x, y*0.7 + 0.1, z], fov:52}; }]);
+      CUTS.push([TILE[LAST][1] + 0.6, T => ({e:[0.25, 4.6, 1.3], c:[0, -7, -0.3], fov:52})]);
+      CUTS.push([BACK + 0.7, T => { const k = eIO(seg(T, BACK + 0.7, BACK + 2.2)); return {e:L3([0.25, 4.6, 1.3], BASE.e, k), c:L3([0, -7, -0.3], BASE.c, k), fov:lerp(52, 50, k)}; }]); } }
+  makeScenery(SEED + 71, 6.5, 34, null); makeFlowers(SEED + 72, 220, 2.6, 9);
+  STORY = {
+    noFade: LOOP, pitDepth: 14,
+    update(T){ HOLE.x = 0; HOLE.z = 0; HOLE.r = span*0.5*1.42 + 0.12; PITK = 1.4; ROADON = 0; for (const b of NAMES) ST[b] = stateOf(b, T); },
+    camera: camCuts(CUTS),
+    shake(T){ if (LOOP) for (let i = 0; i < n; i++) { const t0 = BACK + 1.45 + i*0.08; if (T > t0 && T < t0 + 0.15) return 0.02; } return 0; },
+    balls(T){ return ST; },
+    extras(T){
+      for (let id = 0; id < NT; id++) { const y = tileY(id, T); if (y < -14) continue; const [x, z] = TL(id); const j = tileJit(id, T); const w = tileWarn(id, T);
+        let c = hx(TCOL[id % TCOL.length]); if (w) { const fl = 0.5 + 0.5*Math.sin(T*28); c = L3(c, [1, 0.18, 0.15], w*(0.55 + 0.45*fl)); }
+        const fall = TILE[id] && T > TILE[id][1] && !(LOOP && T >= BACK) ? T - TILE[id][1] : 0;
+        drawObj(mCube, M.trs([x + j[0], y - 0.09, z + j[1]], 0, fall*1.3*(id % 2 ? 1 : -1), fall*0.9, [HT, 0.09, HT]), c, 0, {shin:50, rough:0.35});
+        drawObj(mCube, M.trs([x + j[0], y - 0.19, z + j[1]], 0, fall*1.3*(id % 2 ? 1 : -1), fall*0.9, [HT*0.96, 0.02, HT*0.96]), mulc(c, 0.6), 0); }
+      if (LOOP && T > TILE[LAST][1]) drawObj(mDisc, M.trs([0, -13.9, 0], 0, 0, 0, [1.6, 1, 1.6]), mulc(hx('#2f6fff'), 0.55), 0, {shin:40}); },
+    decals(T){ gl.uniform3f(decP.u.hole, 0, 999, 0);
+      for (const b of NAMES) { const s = ST[b]; if (s.vis === false) continue; const r = BALLS[b].r; const h = s.p[1] - r; if (h < -0.03 || h > 1.2) continue;
+        let on = false; for (let id = 0; id < NT; id++) { const [x, z] = TL(id); if (Math.abs(s.p[0] - x) < HT && Math.abs(s.p[2] - z) < HT && Math.abs(tileY(id, T)) < 0.02) on = true; }
+        if (on) decal(s.p[0] + 0.08, s.p[2] - 0.05, r*1.05*(1 + h*0.3), 0.45/(1 + h*1.5)); }
+      gl.uniform3f(decP.u.hole, HOLE.x, HOLE.z, HOLE.r); },
+    overlays(T, VP){ const isOut = (b, T) => OUT[b] !== undefined && T >= OUT[b] + 0.35 && !(LOOP && T > BACK + 1.0); hud(T, isOut);
+      hook(T, L('til1'), L('til2')); banner(T, 1.7, 3.0, L('redtile'), 0.86, 70, '#ff5a5a');
+      for (const e of EL) outStamp(T, e.id, e.tf + 0.35);
+      banner(T, FINW, FINF + 0.2, L('onetile'), 0.86, 76, '#ffffff');
+      winText(T, WIN, WINT, LOOP ? TILE[LAST][0] : TEND - 1.2); confetti(T, WINT);
+      if (LOOP) { banner(T, TILE[LAST][0] + 0.05, TILE[LAST][1] + 0.6, L('wait'), 0.30, 150, '#ffffff'); banner(T, TILE[LAST][1] + 0.6, BACK + 0.4, L('who'), 0.30, 120, '#ffd23a');
+        banner(T, BACK + 0.6, BACK + 1.6, 'BOING!', 0.55, 190, '#ffffff', {rot:-0.06}); banner(T, BACK + 1.7, TEND + 0.1, L('again'), 0.205, 130, '#ffd23a'); }
+      else banner(T, TEND - 1.2, TEND + 0.1, L('yours'), 0.30, 110, '#ffffff'); },
+  };
+};
+
+// ================================================================== запуск: режим, голоса, просмотр
+(MODES[CFG.mode] || MODES.pit)();
+addVox(VX);
+{ const B0 = STORY.balls; STORY.balls = T => withMat(B0(T)); }
+window.MODE = CFG.mode || 'pit';
+ready();
+// ---------------------------------------------------------------- окно просмотра (как в игре): плей/пауза, перемотка, своя камера
+if (CFG.preview || QP.get('preview')) {
+  const css = document.createElement('style');
+  css.textContent = `body{background:#111;overflow:hidden;font:14px Arial,sans-serif;color:#eee}#c{display:none}#ov{position:absolute;left:50%;top:8px;transform:translateX(-50%);height:calc(100vh - 70px);aspect-ratio:9/16;border-radius:10px;box-shadow:0 0 0 1px #333}
+  #bar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#1b1b1f;border-top:1px solid #2a2a30}
+  #bar button{background:#2a2a32;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:bold}#bar button.on{background:#e8b931;color:#111}
+  #sl{flex:1}#tm{width:92px;text-align:right;font-variant-numeric:tabular-nums}#hint{position:absolute;left:12px;top:10px;color:#888;font-size:12px;max-width:260px}`;
+  document.head.appendChild(css);
+  OV.id = 'ov'; document.body.appendChild(OV);
+  const bar = document.createElement('div'); bar.id = 'bar';
+  bar.innerHTML = `<button id="pp">❚❚</button><button id="rs">⟲</button><input id="sl" type="range" min="0" max="1000" value="0"><span id="tm">0.0</span><button id="fc">${LANG === 'en' ? 'Free camera' : (LANG === 'kk' ? 'Еркін камера' : 'Своя камера')}</button>`;
+  document.body.appendChild(bar);
+  const hint = document.createElement('div'); hint.id = 'hint'; document.body.appendChild(hint);
+  const $ = id => document.getElementById(id);
+  let playing = true, t = 0, last = null, free = false, az = 0, el = 0, zoom = 1, drag = null;
+  window.CAMHOOK = (Cm) => { if (!free) return Cm; const d = sub(Cm.e, Cm.c); const r = Math.hypot(...d)*zoom; const a0 = Math.atan2(d[0], d[2]) + az, e0 = clamp(Math.asin(d[1]/Math.hypot(...d)) + el, -0.15, 1.45);
+    return {e:[Cm.c[0] + Math.sin(a0)*Math.cos(e0)*r, Math.max(0.15, Cm.c[1] + Math.sin(e0)*r), Cm.c[2] + Math.cos(a0)*Math.cos(e0)*r], c:Cm.c, fov:Cm.fov}; };
+  const D = () => window.DUR;
+  function show(){ frame(t, true); $('sl').value = Math.round(t/D()*1000); $('tm').textContent = t.toFixed(1) + ' / ' + D().toFixed(1); }
+  function loop(ts){ if (window.ready) { if (playing) { if (last !== null) t += Math.min(0.1, (ts - last)/1000); if (t >= D()) t = CFG.loop ? 0 : D(); if (t >= D() && !CFG.loop) playing = false, $('pp').textContent = '▶'; }
+    last = ts; show(); } requestAnimationFrame(loop); }
+  $('pp').onclick = () => { playing = !playing; if (playing && t >= D() - 0.01) t = 0; $('pp').textContent = playing ? '❚❚' : '▶'; };
+  $('rs').onclick = () => { t = 0; playing = true; $('pp').textContent = '❚❚'; };
+  $('sl').oninput = e => { t = e.target.value/1000*D(); };
+  $('fc').onclick = () => { free = !free; $('fc').classList.toggle('on', free); if (!free) { az = 0; el = 0; zoom = 1; }
+    hint.textContent = free ? (LANG === 'en' ? 'Drag the picture to turn the camera, wheel to zoom.' : (LANG === 'kk' ? 'Камераны бұру үшін суретті тартыңыз, жақындату — дөңгелекпен.' : 'Тяните картинку мышкой — камера крутится, колесо — ближе/дальше.')) : ''; };
+  OV.onmousedown = e => { if (free) drag = [e.clientX, e.clientY, az, el]; };
+  window.onmouseup = () => { drag = null; };
+  window.onmousemove = e => { if (drag) { az = drag[2] - (e.clientX - drag[0])*0.01; el = drag[3] + (e.clientY - drag[1])*0.006; } };
+  OV.onwheel = e => { if (free) { zoom = clamp(zoom*(e.deltaY > 0 ? 1.08 : 0.93), 0.35, 3); e.preventDefault(); } };
+  window.onkeydown = e => { if (e.code === 'Space') { $('pp').click(); e.preventDefault(); } };
+  requestAnimationFrame(loop);
+}
+</script></body></html>

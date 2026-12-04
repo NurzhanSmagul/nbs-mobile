@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NBS PREMIUM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NBS PREMIUM">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--bg:#0E0E10;--rail:#0A0A0B;--card:#17171A;--field:#1F1F24;--line:#2A2A30;--text:#F2EFE6;--muted:#9A968B;--gold:#D4AF37;--gold2:#F0D272;--bad:#E5484D;--ok:#3FCF8E;--warn:#F5A524;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overscroll-behavior-y:none}
+body{display:flex;flex-direction:column;min-height:100dvh}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--rail);border-bottom:1px solid var(--line)}
+header img{width:34px;height:34px;border-radius:9px}
+header .ttl{flex:1;min-width:0;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ttl small{display:block;font-weight:500;letter-spacing:0;color:var(--muted);font-size:11.5px}
+header button{background:none;border:0;color:var(--gold);font-size:15px;padding:8px 4px}
+main{flex:1;padding:14px 14px 96px;max-width:760px;width:100%;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--rail);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:9px 2px 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold)}
+nav .dot{position:absolute;top:6px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--gold);color:#111;font-size:10px;font-weight:700;line-height:16px;padding:0 4px}
+h1{font-size:20px;margin:2px 0 4px}h2{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}.mut{color:var(--muted)}.sm{font-size:13px}.xs{font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 12px;text-align:left;color:var(--text);font:inherit;min-height:84px;display:flex;flex-direction:column;gap:6px;position:relative}
+.tile b{font-size:14.5px;line-height:1.25}
+.tile.ready{border-color:#5a4a16;background:linear-gradient(160deg,#1d1a10,#17171A 60%)}
+.tile .tag{font-size:11px;color:var(--muted)}.tile.ready .tag{color:var(--gold)}
+.tile svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile:not(.ready) svg{stroke:var(--muted)}
+label.f{display:block;margin:0 0 10px}
+label.f>span{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:150px;resize:vertical;line-height:1.4}
+input[type=color]{padding:2px;height:42px;width:54px;flex:none}
+input[type=file]{font-size:13px;padding:8px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--text);font:inherit;font-weight:600;padding:11px 14px;min-height:44px;text-decoration:none}
+.btn.pri{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#16130a}
+.btn.ghost{background:none}.btn.bad{color:var(--bad)}.btn.sm{min-height:36px;padding:7px 11px;font-size:13px;font-weight:500}
+.btn:disabled{opacity:.45}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.btns .btn{flex:1 1 auto}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--field);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:8px}
+.seg button.on{background:var(--card);color:var(--gold)}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 8px;color:var(--text);font:inherit}
+.item.on{border-color:var(--gold)}
+.item .t{font-weight:600}.item .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+.badge.ok{color:var(--ok);border-color:#1f5f45}.badge.gold{color:var(--gold);border-color:#5a4a16}
+.tog{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px}
+.tog input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--field);border:1px solid var(--line);position:relative;flex:none;padding:0}
+.tog input:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.15s}
+.tog input:checked{background:#3b3111;border-color:var(--gold)}.tog input:checked:after{left:20px;background:var(--gold)}
+.prog{height:8px;border-radius:4px;background:var(--field);overflow:hidden;margin:8px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px}.thumbs figure{margin:0;flex:none;text-align:center;font-size:11.5px;color:var(--muted)}
+.thumbs img{height:230px;border-radius:9px;display:block;margin-bottom:3px;background:#000}
+video{width:100%;max-height:70vh;border-radius:12px;background:#000;display:block}
+.vid{margin:0 0 14px}.vid .nm{font-weight:600;word-break:break-all;margin:8px 0 2px}
+pre.desc{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;color:var(--muted);background:var(--field);border-radius:10px;padding:10px;margin:8px 0;max-height:220px;overflow:auto}
+.err{color:var(--bad)}.okc{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#26262c;border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:50;max-width:90vw;text-align:center}
+.char{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 8px}
+.char .row{align-items:center;margin-bottom:8px}.char .row:last-child{margin-bottom:0}
+iframe.live{width:100%;aspect-ratio:9/16;max-height:72vh;border:0;border-radius:12px;background:#000;display:block}
+.sp{height:6px}
+details{margin:0 0 10px}summary{color:var(--gold);font-size:14px;padding:4px 0}
+.styleprev{width:96px;height:auto;border-radius:9px;border:1px solid var(--line);flex:none;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon-192.png" alt="">
+  <div class="ttl" id="ttl">NBS PREMIUM<small id="sub">Mobile</small></div>
+  <button id="back" hidden>← Назад</button>
+</header>
+<main id="main"><p class="mut">Загрузка…</p></main>
+<nav id="nav">
+  <button data-p="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Вкладки</button>
+  <button data-p="jobs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Задания<span class="dot" id="jdot" hidden></span></button>
+  <button data-p="files"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Мои видео</button>
+  <button data-p="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="3.5"/><path d="M10.6 11.4L19 3M15.5 6.5l2.5 2.5"/></svg>Ключи</button>
+</nav>
+<script>
+"use strict";
+/* ---------- помощники ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="html")e.innerHTML=v;else if(k in e&&k!=="list")e[k]=v;else e.setAttribute(k,v)}
+  for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+function add(p,...k){for(const c of k.flat(9)){if(c==null||c===false)continue;p.append(c.nodeType?c:document.createTextNode(String(c)))}}
+function rep(p,...k){p.replaceChildren();add(p,...k)}
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem("nbs_"+k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem("nbs_"+k,JSON.stringify(v))}catch(e){}}};
+function rid(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")}
+let UID=store.get("uid","");if(!/^[a-z0-9]{20,48}$/.test(UID)){UID=rid();store.set("uid",UID)}
+function toast(t,ms){document.querySelectorAll(".toast").forEach(x=>x.remove());const e=h("div",{class:"toast"},t);document.add(body,e);setTimeout(()=>e.remove(),ms||2600)}
+async function api(path,body,isForm){const hd={"X-NBS-User":UID,"X-NBS-Code":store.get("code","")};let opt={headers:hd};
+  if(body!==undefined){opt.method="POST";if(isForm)opt.body=body;else{hd["Content-Type"]="application/json";opt.body=JSON.stringify(body)}}
+  let r;try{r=await fetch(path,opt)}catch(e){throw new Error("Нет связи с сервером. Проверьте интернет.")}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&j.error)||("Ошибка сервера "+r.status));return j}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("Скопировано")}catch(e){const a=h("textarea",{value:t});document.add(body,a);a.select();try{document.execCommand("copy");toast("Скопировано")}catch(e2){toast("Не удалось скопировать")}a.remove()}}
+const F=(label,el)=>h("label",{class:"f"},h("span",null,label),el);
+function sel(opts,val,on){const s=h("select",{onchange:e=>on&&on(e.target.value)});for(const o of opts){const [v,t]=Array.isArray(o)?o:[o,o];s.append(h("option",{value:v,selected:String(v)===String(val)},t))}return s}
+function tog(label,val,on){const i=h("input",{type:"checkbox",checked:!!val,onchange:e=>on(e.target.checked)});return h("label",{class:"tog"},i,h("span",null,label))}
+const ICON={aiw:"M5 19l2.5-7L16 3.5 20.5 8 12 16.5zM14 6l4 4",trend:"M4 18l5-6 4 3 7-9M15 6h5v5",premium:"M4 9l4 9h8l4-9-5 3-3-6-3 6z",animals:"M7 10a1.6 1.6 0 1 0 0-.1M12 7.5a1.6 1.6 0 1 0 0-.1M17 10a1.6 1.6 0 1 0 0-.1M8 17c0-3 2-5 4-5s4 2 4 5-2 2.5-4 2.5-4 .5-4-2.5z",balls3d:"M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM6 8c3 2 9 2 12 0M6 16c3-2 9-2 12 0",games3d:"M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5.5 1.5h-7A3 3 0 0 1 3 14v-3a3 3 0 0 1 3-3zM8 11v3M6.5 12.5h3M16 11.5h.01M18 13.5h.01",toon:"M4 6h16v10H4zM9 20h6M12 16v4M10 9v4l3.5-2z"};
+const svg=id=>h("span",{html:'<svg viewBox="0 0 24 24"><path d="'+(ICON[id]||"M5 5h14v14H5z")+'"/></svg>'}).firstChild;
+
+/* ---------- состояние ---------- */
+let META=null,PAGE="home",TAB=null;
+const S=store.get("state",{});            // настройки вкладок сохраняются на телефоне
+const save=()=>store.set("state",S);
+const st=(tab,d)=>{if(!S[tab])S[tab]=d;else for(const k in d)if(!(k in S[tab]))S[tab][k]=d[k];return S[tab]};
+const JOBS={};                            // id -> последнее состояние
+const WATCH={};                           // id -> {box,onDone}
+let pollT=null;
+function secrets(){return{gkey:store.get("gkey",""),ekey:store.get("ekey","")}}
+
+/* ---------- задания ---------- */
+async function startJob(tab,action,params,box,onDone){
+  rep(box,h("p",{class:"mut sm"},"Отправляю задание…"));
+  try{const j=await api("/api/job",{tab,action,params,secrets:secrets()});JOBS[j.id]=j;WATCH[j.id]={box,onDone};const act=store.get("active",{});act[tab+":"+action]=j.id;store.set("active",act);drawJob(j);poll(true)}
+  catch(e){rep(box,h("p",{class:"err"},e.message))}}
+function drawJob(j){const w=WATCH[j.id];if(!w||!w.box.isConnected)return;const b=w.box;
+  if(j.state==="queued"||j.state==="running"){
+    rep(b,h("div",{class:"card"},h("b",null,j.state==="queued"?("В очереди"+(j.pos?": место "+j.pos:"")):"Снимаю: "+Math.round(j.prog*100)+"%"),
+      h("div",{class:"prog"},h("i",{style:"width:"+Math.round(j.prog*100)+"%"})),h("div",{class:"sm mut"},j.text||""),
+      h("div",{class:"sm mut"},"Можно закрыть страницу: ролик снимается на сервере и появится в «Мои видео»."),
+      h("div",{class:"btns"},h("button",{class:"btn sm bad",onclick:async()=>{try{await api("/api/job/"+j.id+"/stop",{});toast("Останавливаю…")}catch(e){toast(e.message)}}},"Остановить"))))}
+  else if(j.state==="error")rep(b,h("div",{class:"card"},h("b",{class:"err"},"Не получилось"),h("p",{class:"sm"},j.error||"неизвестная ошибка")));
+  else if(j.state==="stopped")rep(b,h("p",{class:"mut"},"Остановлено."));
+  else if(j.state==="done"){rep(b,resultView(j.result||{}));if(w.onDone){const f=w.onDone;w.onDone=null;try{f(j.result||{},b)}catch(e){console.error(e)}}}}
+function resultView(r){const box=h("div");
+  if(r.images&&r.images.length)box.append(h("div",{class:"card"},h("b",null,"Кадры"),h("div",{class:"thumbs"},r.images.map((u,i)=>h("figure",null,h("img",{src:u,loading:"lazy",onclick:()=>window.open(u,"_blank")}),(r.captions&&r.captions[i])||("кадр "+(i+1))))),r.dur?h("div",{class:"sm mut"},"Длина ролика: "+Math.round(r.dur)+" с"+(r.shots?" · сцен: "+r.shots:"")):null));
+  for(const v of r.videos||[])box.append(videoCard(v));
+  if(r.errors&&r.errors.length)box.append(h("p",{class:"err sm"},"Ошибки: "+r.errors.join("; ")));return box}
+function videoCard(v,onDel){const full=location.origin+v.url;
+  return h("div",{class:"card vid"},h("video",{src:v.url,controls:true,playsInline:true,preload:"metadata"}),h("div",{class:"nm"},v.name),
+    h("div",{class:"sm mut"},[v.note,v.size?(v.size/1048576).toFixed(1)+" МБ":"",v.time?new Date(v.time*1000).toLocaleString("ru"):""].filter(Boolean).join(" · ")),
+    v.desc?h("details",null,h("summary",null,"Название, хэштеги и сценарий"),h("pre",{class:"desc"},v.desc),h("button",{class:"btn sm",onclick:()=>copy(v.desc)},"Скопировать текст")):null,
+    h("div",{class:"btns"},h("a",{class:"btn pri",href:v.url+"?dl=1",download:v.name},"Скачать"),
+      navigator.share?h("button",{class:"btn",onclick:async()=>{try{const r=await fetch(v.url);const f=new File([await r.blob()],v.name,{type:"video/mp4"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:v.name});else await navigator.share({url:full,title:v.name})}catch(e){}}},"Поделиться"):null,
+      onDel?h("button",{class:"btn bad",onclick:()=>onDel(v)},"Удалить"):null))}
+async function poll(now){clearTimeout(pollT);const ids=Object.keys(JOBS).filter(i=>["queued","running"].includes(JOBS[i].state));
+  $("#jdot").hidden=!ids.length;$("#jdot").textContent=ids.length;if(!ids.length)return;
+  pollT=setTimeout(async()=>{for(const id of ids){try{const j=await api("/api/job/"+id);JOBS[id]=j;drawJob(j);if(j.state==="done"&&!WATCH[id]?.box?.isConnected)toast("Готово: "+j.title)}catch(e){JOBS[id].state="error";JOBS[id].error=e.message;drawJob(JOBS[id])}}
+    if(PAGE==="jobs")pageJobs();poll()},now?600:1500)}
+function resume(tab,action,box,onDone){const id=(store.get("active",{}))[tab+":"+action];const j=id&&JOBS[id];if(j){WATCH[id]={box,onDone:j.state==="done"?null:onDone};drawJob(j);if(j.state==="done"&&onDone&&action!=="render"&&action!=="video")try{onDone(j.result||{},box)}catch(e){}}}
+async function upload(input,cb){const f=input.files[0];if(!f)return;const fd=new FormData();fd.append("file",f);toast("Загружаю файл…",8000);try{const r=await api("/api/upload",fd,true);cb(r);toast("Файл загружен")}catch(e){toast(e.message,4000);input.value=""}}
+
+/* ---------- навигация ---------- */
+function go(page,tab){PAGE=page;TAB=tab||null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(page==="tab"?"home":page)));
+  $("#back").hidden=page!=="tab";window.scrollTo(0,0);render();try{history.replaceState(null,"","#"+(page==="tab"?"tab/"+tab:page))}catch(e){}}
+function title(t,s){rep($("#ttl"),t,h("small",null,s||""))}
+function render(){const m=$("#main");
+  if(!META){rep(m,h("p",{class:"mut"},"Загрузка…"));return}
+  if(META.locked){pageCode();return}
+  if(PAGE==="home")pageHome();else if(PAGE==="jobs")pageJobs();else if(PAGE==="files")pageFiles();else if(PAGE==="keys")pageKeys();
+  else if(PAGE==="tab"){const t=META.tabs.find(x=>x.id===TAB);title(t?t.name:"NBS PREMIUM","NBS PREMIUM Mobile");(TABS[TAB]||tabSoon)(m,t)}}
+$("#back").onclick=()=>go("home");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+function pageCode(){title("NBS PREMIUM","Mobile");const i=h("input",{placeholder:"Код доступа",autocomplete:"off",value:store.get("code","")});
+  rep($("#main"),h("div",{class:"card"},h("h2",null,"Вход"),h("p",{class:"mut sm"},"Введите код доступа, который вы получили при покупке NBS PREMIUM."),F("Код доступа",i),
+    h("button",{class:"btn pri",onclick:async()=>{store.set("code",i.value.trim());await boot();if(META.locked)toast("Код не подошёл")}},"Войти")))}
+function pageHome(){title("NBS PREMIUM","Mobile "+META.version+" · движки "+META.pc_version);
+  const rd=META.tabs.filter(t=>t.ready),nr=META.tabs.filter(t=>!t.ready);
+  const tile=t=>h("button",{class:"tile"+(t.ready?" ready":""),onclick:()=>go("tab",t.id)},svg(t.id),h("b",null,t.name),h("span",{class:"tag"},t.ready?"работает на телефоне":"следующий этап"));
+  rep($("#main"),h("h1",null,"Вкладки"),h("p",{class:"mut sm"},"Видео снимает сервер теми же движками, что и программа на компьютере. Готовые ролики лежат в «Мои видео» "+META.keep_days+" дн."),
+    h("div",{class:"grid"},rd.map(tile)),h("div",{class:"sp"}),h("p",{class:"mut sm",style:"margin-top:14px"},"Переносятся на телефон следующими этапами (на компьютере работают как раньше):"),h("div",{class:"grid"},nr.map(tile)))}
+function tabSoon(m,t){rep(m,h("div",{class:"card"},h("h2",null,(t&&t.name)||"Вкладка"),h("p",null,"Эта вкладка ещё не перенесена на телефон. В программе на компьютере она работает как раньше."),
+  h("p",{class:"mut sm"},"Сейчас на телефоне работают: Тренд ниши, Мультики без расхода, 3D Шарики, 3D Игры и Мир животных."),h("button",{class:"btn",onclick:()=>go("home")},"К вкладкам")))}
+function pageJobs(){title("Задания","очередь и готовые");const js=Object.values(JOBS).sort((a,b)=>b.created-a.created);const m=$("#main");
+  if(!js.length){rep(m,h("p",{class:"mut"},"Заданий пока нет. Откройте вкладку и нажмите «Снять ролик»."));return}
+  rep(m,...js.map(j=>{const run=j.state==="queued"||j.state==="running";
+    return h("div",{class:"card"},h("b",null,j.title),h("span",{class:"badge "+(j.state==="done"?"ok":run?"gold":"")},{queued:"в очереди"+(j.pos?" · "+j.pos:""),running:Math.round(j.prog*100)+"%",done:"готово",error:"ошибка",stopped:"остановлено"}[j.state]),
+      run?h("div",{class:"prog"},h("i",{style:"width:"+Math.round(j.prog*100)+"%"})):null,h("div",{class:"sm mut"},j.state==="error"?j.error:j.text),
+      j.state==="done"&&j.result&&j.result.videos?j.result.videos.map(v=>h("div",{class:"btns"},h("a",{class:"btn sm pri",href:v.url+"?dl=1",download:v.name},"Скачать "+v.name))):null,
+      run?h("div",{class:"btns"},h("button",{class:"btn sm bad",onclick:async()=>{try{await api("/api/job/"+j.id+"/stop",{})}catch(e){toast(e.message)}}},"Остановить")):null)}))}
+async function pageFiles(){title("Мои видео","хранятся "+META.keep_days+" дн.");const m=$("#main");rep(m,h("p",{class:"mut"},"Загрузка…"));
+  try{const r=await api("/api/files");if(PAGE!=="files")return;
+    if(!r.files.length){rep(m,h("p",{class:"mut"},"Здесь появятся снятые ролики."));return}
+    const names={trend:"Тренд ниши",toon:"Мультики",balls3d:"3D Шарики",games3d:"3D Игры",lib3d:"3D Игры",animals:"Мир животных"};
+    rep(m,h("p",{class:"mut sm"},"Скачайте ролик на телефон: сервер хранит его "+r.keep_days+" дн., потом удаляет."),...r.files.map(v=>videoCard(Object.assign(v,{note:names[v.tab]||v.tab}),async x=>{if(!confirm("Удалить «"+x.name+"» с сервера? Вернуть его будет нельзя."))return;try{await api("/api/delete",{url:x.url});pageFiles()}catch(e){toast(e.message)}})))}
+  catch(e){rep(m,h("p",{class:"err"},e.message))}}
+function pageKeys(){title("Ключи","хранятся только на этом телефоне");const g=h("input",{type:"password",autocomplete:"off",value:store.get("gkey",""),placeholder:"AIza…"}),e=h("input",{type:"password",autocomplete:"off",value:store.get("ekey",""),placeholder:"sk_…"});
+  const ios=/iphone|ipad/i.test(navigator.userAgent);
+  rep($("#main"),h("div",{class:"card"},h("h2",null,"Ключи API для голоса"),h("p",{class:"mut sm"},"Нужны только если вы выбираете озвучку Google AI Studio или ElevenLabs. Без ключей ролики снимаются с субтитрами, музыкой и звуками. Ключи лежат в памяти этого телефона и уходят на сервер только вместе с заданием, на диск сервера не пишутся."),
+      F("Google AI Studio",g),F("ElevenLabs",e),h("button",{class:"btn pri",onclick:()=>{store.set("gkey",g.value.trim());store.set("ekey",e.value.trim());toast("Ключи сохранены на телефоне")}},"Сохранить")),
+    h("div",{class:"card"},h("h2",null,"Поставить на главный экран"),h("p",{class:"sm"},ios?"iPhone: откройте сайт в Safari → кнопка «Поделиться» → «На экран Домой».":"Android: меню браузера Chrome (три точки) → «Установить приложение» или «Добавить на главный экран»."),h("p",{class:"mut sm"},"После этого NBS PREMIUM открывается с иконки, как обычное приложение.")),
+    h("div",{class:"card"},h("h2",null,"О версии"),h("p",{class:"sm mut"},"NBS PREMIUM Mobile "+META.version+" · движки программы "+META.pc_version+". Интерфейс на телефоне, съёмка на сервере.")))}
+
+/* ---------- вкладка: Тренд ниши ---------- */
+const TABS={};
+TABS.trend=function(m){const o=st("trend",{niche:"",n:1,cat:"",q:"",res:"1080p",fps:"30",music:"phonk",sfx:true,seed:1,from:1,to:5,mfile:"",mname:""});
+  if(!META.trend||!META.trend.length){rep(m,h("p",{class:"err"},"Ниши не загрузились."));return}
+  const N=META.trend.find(x=>x.id===o.niche)||META.trend[0];o.niche=N.id;
+  const list=h("div"),detail=h("div"),box=h("div");
+  const cats=[...new Set(N.scripts.map(s=>s.cat))];
+  function drawList(){const q=(o.q||"").toLowerCase();const it=N.scripts.filter(s=>(!o.cat||s.cat===o.cat)&&(!q||(s.label+" "+s.title+" "+s.hook+" "+s.n).toLowerCase().includes(q)));
+    rep(list,h("div",{class:"sm mut",style:"margin-bottom:6px"},"Найдено: "+it.length+" из "+N.scripts.length),...it.slice(0,100).map(s=>h("button",{class:"item"+(s.n===o.n?" on":""),onclick:()=>{o.n=s.n;save();drawList();drawDetail();detail.scrollIntoView({behavior:"smooth",block:"start"})}},h("div",{class:"t"},"№"+s.n+" · "+s.label),h("div",{class:"d"},s.title+" · "+s.cat+" · "+(N.templates[s.tpl]||s.tpl)))))}
+  function drawDetail(){const s=N.scripts.find(x=>x.n===o.n)||N.scripts[0];const txt=["№"+s.n+" · "+s.label,"Название: "+s.title,"","Хук: "+s.hook,"Боль: "+s.pain,"Дроп: "+s.drop,"Финал: "+s.win,s.end?"Финальная надпись: "+s.end:"","",N.hashtags].filter(x=>x!=null).join("\n");
+    const can=N.engine==="stick_parable";
+    rep(detail,h("div",{class:"card"},h("h2",null,"№"+s.n+" · "+s.label),h("p",{class:"sm mut"},s.title+" · шаблон: "+(N.templates[s.tpl]||s.tpl)),
+      [["0–3 с · Хук",s.hook],["3–11 с · Боль",s.pain],["12,5 с · Дроп",s.drop],["21–30 с · Финал",s.win]].map(([a,b])=>b?h("p",{class:"sm"},h("b",{style:"color:var(--gold)"},a+": "),b):null),
+      h("div",{class:"btns"},h("button",{class:"btn sm",onclick:()=>copy(txt)},"Скопировать сценарий"),h("button",{class:"btn sm",onclick:()=>copy(s.title+"\n\n"+N.hashtags)},"Название и хэштеги"))),
+     can?h("div",{class:"card"},h("h2",null,"Съёмка"),h("p",{class:"sm mut"},"Ролик 9:16, 30 секунд. Снимает движок NBS STICK, без ключей."),
+      h("div",{class:"row"},F("Качество",sel([["720p","720p (быстрее)"],["1080p","1080p (Shorts)"],["1440p","1440p"]],o.res,v=>{o.res=v;save()})),F("Кадров/с",sel([["30","30"],["60","60 (дольше)"]],o.fps,v=>{o.fps=v;save()}))),
+      h("div",{class:"row"},F("Музыка",sel([["phonk","Фонк (встроенный)"],["cinema","Кино (встроенная)"],["file","Свой файл"],["none","Без музыки"]],o.music,v=>{o.music=v;save();drawDetail()})),F("Вариант №",h("input",{type:"number",min:1,max:999,value:o.seed,onchange:e=>{o.seed=+e.target.value||1;save()}}))),
+      o.music==="file"?F("Файл музыки"+(o.mname?" (загружен: "+o.mname+")":""),h("input",{type:"file",accept:"audio/*",onchange:e=>upload(e.target,r=>{o.mfile=r.file;o.mname=r.name;save()})})):null,
+      tog("Звуки (удары, цепи, огонь)",o.sfx,v=>{o.sfx=v;save()}),
+      h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>startJob("trend","preview",{niche:N.id,n:s.n,seed:o.seed},box)},"Предпросмотр (4 кадра)"),h("button",{class:"btn pri",onclick:()=>shoot([s.n])},"Снять ролик")),
+      h("details",{style:"margin-top:12px"},h("summary",null,"Снять пачку (до 20 роликов)"),h("div",{class:"row"},F("С номера",h("input",{type:"number",min:1,max:100,value:o.from,onchange:e=>{o.from=+e.target.value||1;save()}})),F("По номер",h("input",{type:"number",min:1,max:100,value:o.to,onchange:e=>{o.to=+e.target.value||1;save()}}))),
+        h("button",{class:"btn",onclick:()=>{const a=Math.min(o.from,o.to),b=Math.max(o.from,o.to);if(b-a+1>20){toast("За один раз до 20 роликов");return}const nums=[];for(let i=a;i<=b;i++)nums.push(i);shoot(nums)}},"Снять пачку"))):h("div",{class:"card"},h("p",{class:"sm"},"Для этой ниши съёмка пока не встроена: сценарии можно копировать и снимать вручную.")))}
+  function shoot(nums){if(o.music==="file"&&!o.mfile){toast("Сначала загрузите файл музыки");return}startJob("trend","render",{niche:N.id,nums,res:o.res,fps:o.fps,music:o.music,music_file:o.mfile,sfx:o.sfx,seed:o.seed},box);box.scrollIntoView({behavior:"smooth",block:"center"})}
+  rep(m,META.trend.length>1?F("Ниша",sel(META.trend.map(n=>[n.id,n.name]),N.id,v=>{o.niche=v;o.n=1;o.cat="";save();render()})):h("h1",null,N.name),
+    h("details",{class:"card"},h("summary",null,"Паспорт ниши"),h("p",{class:"sm"},N.about),N.formula&&N.formula.length?h("div",null,h("b",{class:"sm"},"Формула ролика"),N.formula.map(f=>h("p",{class:"sm mut"},Array.isArray(f)?f.join(" · "):typeof f==="object"?Object.values(f).join(" · "):String(f)))):null,
+      N.music?h("p",{class:"sm"},h("b",null,"Музыка: "),N.music):null,N.why&&N.why.length?h("div",null,h("b",{class:"sm"},"Почему заходит"),N.why.map(w=>h("p",{class:"sm mut"},"• "+w))):null,
+      h("p",{class:"sm"},N.hashtags),h("button",{class:"btn sm",onclick:()=>copy(N.hashtags)},"Скопировать хэштеги")),
+    h("input",{type:"search",placeholder:"Поиск по "+N.scripts.length+" сценариям",value:o.q,oninput:e=>{o.q=e.target.value;drawList()}}),h("div",{class:"sp"}),
+    h("div",{class:"chips"},h("button",{class:"chip"+(!o.cat?" on":""),onclick:()=>{o.cat="";save();render()}},"Все темы"),cats.map(c=>h("button",{class:"chip"+(o.cat===c?" on":""),onclick:()=>{o.cat=c;save();render()}},c))),
+    h("div",{style:"max-height:46vh;overflow:auto;margin-bottom:12px"},list),detail,box);
+  drawList();drawDetail();resume("trend","render",box)};
+
+/* ---------- вкладка: Мультики без расхода ---------- */
+TABS.toon=function(m){const T=META.toon;if(!T){rep(m,h("p",{class:"err"},"Движок мультиков не загрузился на сервере: "+(META.errors.TE||"")));return}
+  const o=st("toon",{niche:0,k:1,cat:T.cats[0]||"",ck:0,title:"",text:"",style:"classic_ink",color:"",fmt:"9x16",music:"auto",caps:true,voice:"none",vname:"",vfile:"",vfname:"",seed:1});
+  const ta=h("textarea",{placeholder:"Напишите историю простыми предложениями. Каждое предложение — отдельная сцена.",value:o.text,oninput:e=>{o.text=e.target.value;save()}});
+  const ti=h("input",{placeholder:"Заголовок в начале (необязательно)",value:o.title,oninput:e=>{o.title=e.target.value;save()}});
+  const box=h("div"),sbox=h("div");
+  function put(d){if(!d)return;o.text=d.text||"";o.title=d.title||"";const sid=d.draw||d.style;if(sid&&T.styles.find(s=>s.id===sid)){o.style=sid}else if(sid==="cine")o.style="sil";else if(sid==="toon")o.style="classic_ink";save();render()}
+  function params(){return{text:o.text,title:o.title,style:o.style,color:o.color,fmt:o.fmt,music:o.music,caps:o.caps,seed:o.seed,voice:o.voice,vname:o.vname,voice_file:o.vfile}}
+  function chk(){if(!o.text.trim()){toast("Сначала напишите историю или выберите нишу");return false}if(o.voice==="file"&&!o.vfile){toast("Загрузите файл с записью голоса");return false}
+    if(o.voice==="google"&&!store.get("gkey","")){toast("Нет ключа Google AI Studio: раздел «Ключи»",4000);return false}if(o.voice==="eleven"&&!store.get("ekey","")){toast("Нет ключа ElevenLabs: раздел «Ключи»",4000);return false}return true}
+  const sty=T.styles.find(s=>s.id===o.style)||T.styles[0];
+  rep(m,h("div",{class:"card"},h("h2",null,"1. История"),h("p",{class:"sm mut"},"Любой текст превращается в мультфильм на движке NBS TOON. Без ключей и без расходов."),
+      F("Ниша ("+T.niches.length+")",sel(T.niches.map((n,i)=>[i,n.name]),o.niche,v=>{o.niche=+v;o.k=1;const n=T.niches[o.niche];put({text:n.text,title:n.title,style:n.style})})),
+      h("div",{class:"btns",style:"margin-bottom:10px"},o.niche>0?h("button",{class:"btn sm",onclick:async()=>{o.k=o.k%100+1;try{const r=await api("/api/job",{tab:"toon",action:"text",params:{kind:"variant",num:o.niche,k:o.k}});put(r.result.script);toast("Текст "+o.k+" из 100")}catch(e){toast(e.message)}}},"Другой текст ниши ("+o.k+"/100)"):null),
+      T.cats.length?h("details",null,h("summary",null,"Написать текст по категории (бесплатно)"),F("Категория ("+T.cats.length+")",sel(T.cats,o.cat,v=>{o.cat=v;o.ck=0;save()})),
+        h("button",{class:"btn sm",onclick:async()=>{o.ck++;try{const r=await api("/api/job",{tab:"toon",action:"text",params:{kind:"offline",cat:o.cat,k:o.ck}});put(r.result.script)}catch(e){toast(e.message)}}},"Написать текст")):null,
+      F("Заголовок",ti),F("Текст истории",ta)),
+    h("div",{class:"card"},h("h2",null,"2. Стиль"),h("div",{class:"row",style:"align-items:flex-start"},sty.prev?h("img",{class:"styleprev",src:"/engine/toon_previews/"+sty.id+".jpg",alt:""}):null,
+      h("div",null,F("Рисовка ("+T.styles.length+")",sel(T.styles.map(s=>[s.id,s.name]),o.style,v=>{o.style=v;save();render()})),F("Цветовой фильтр",sel(T.colors.map(c=>[c.id,c.name]),o.color,v=>{o.color=v;save()})))),
+      h("div",{class:"row"},F("Формат",sel([["9x16","9:16 Shorts"],["16x9","16:9 YouTube"],["1x1","1:1"]],o.fmt,v=>{o.fmt=v;save()})),F("Музыка",sel([["auto","Авто по сюжету"],["calm","Спокойная"],["epic","Эпическая"],["mystery","Тайна"],["sad","Грустная"],["tension","Напряжение"],["none","Без музыки"]],o.music,v=>{o.music=v;save()}))),
+      tog("Субтитры",o.caps,v=>{o.caps=v;save()})),
+    h("div",{class:"card"},h("h2",null,"3. Голос"),F("Озвучка",sel([["none","Без голоса: субтитры + музыка"],["file","Свой голос: файл записи"],["google","Google AI Studio (нужен ключ)"],["eleven","ElevenLabs (нужен ключ)"]],o.voice,v=>{o.voice=v;save();render()})),
+      o.voice==="file"?F("Запись голоса"+(o.vfname?" (загружена: "+o.vfname+")":""),h("input",{type:"file",accept:"audio/*",onchange:e=>upload(e.target,r=>{o.vfile=r.file;o.vfname=r.name;save()})})):null,
+      (o.voice==="google"||o.voice==="eleven")?F("Имя голоса (необязательно)",h("input",{value:o.vname,placeholder:o.voice==="google"?"например Kore":"ID голоса",oninput:e=>{o.vname=e.target.value;save()}})):null,
+      o.voice==="none"?null:h("p",{class:"sm mut"},"Рты героев двигаются под голос: движок сам подгоняет сцены под длину фраз."),
+      F("Вариант постановки №",h("input",{type:"number",min:0,max:999999,value:o.seed,onchange:e=>{o.seed=+e.target.value||0;save()}}))),
+    h("div",{class:"card"},h("h2",null,"4. Проверка и съёмка"),h("p",{class:"sm mut"},"Сначала посмотрите раскадровку: по одному кадру на сцену. Если всё верно, снимайте ролик. После съёмки сервер сам проверяет кадры на чёрные и застывшие."),
+      h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>{if(chk())startJob("toon","board",params(),sbox)}},"Раскадровка"),h("button",{class:"btn pri",onclick:()=>{if(chk()){startJob("toon","render",params(),box);box.scrollIntoView({behavior:"smooth",block:"center"})}}},"Снять мультфильм"))),sbox,box);
+  resume("toon","render",box)};
+
+/* ---------- вкладка: 3D Шарики ---------- */
+const B_INFO={pit:"Шарики по очереди прыгают через яму. Кто не допрыгнул — падает, кто-то «почти» удерживается на краю. Победитель перелетает в замедлении.",hand:"С неба опускается огромная перчатка. Тень показывает, кого раздавит; кто-то успевает увернуться. Раздавленные становятся лепёшками.",tiles:"Шарики стоят на плитках над ямой. Плитка краснеет — и падает. Прыгают на соседние, последний на плитке побеждает.",bomb:"Бомба падает на голову, большой таймер считает до нуля, бомбу перекидывают друг другу. На нуле — взрыв. Раунды всё быстрее.",box:"Каждый прыгает в коробку и выходит другим: кроха, гигант, золотой, каменный, плоский, другого цвета. Победитель выходит шестью копиями, а кроха возвращается мегой."};
+const B_COL=["#ff3b4a","#2f9bff","#ffd23a","#3fcf5f","#ff6ec7","#ff8a1c","#9b5cff","#1fd1c1"],B_NM=["RED","BLUE","YELLOW","GREEN","PINK","ORANGE","PURPLE","TEAL"];
+function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+TABS.balls3d=function(m){const B=META.balls;if(!B){rep(m,h("p",{class:"err"},"Движок 3D Шариков не загрузился на сервере: "+(META.errors.B||"")));return}
+  const o=st("balls",{mode:"pit",chars:[0,1,2,3].map(i=>({color:B_COL[i],name:B_NM[i],size:1,mat:"normal"})),winner:-1,lang:"en",music:"bouncy",pace:1,size:"1080x1920",loop:false,seed:Math.floor(Math.random()*99999)+1,t1:"",t2:""});
+  const box=h("div"),live=h("div");
+  const cfg=()=>({mode:o.mode,chars:o.chars.map(c=>({color:c.color,name:(c.name||"").trim(),size:+c.size,mat:c.mat})),winner:o.winner<o.chars.length?o.winner:-1,lang:o.lang,pace:+o.pace,loop:!!o.loop&&B.loop.includes(o.mode),seed:+o.seed||7,title1:o.t1.trim(),title2:o.t2.trim()});
+  rep(m,h("div",{class:"card"},h("h2",null,"1. Режим"),F("Игра",sel(B.modes,o.mode,v=>{o.mode=v;save();render()})),h("p",{class:"sm mut"},B_INFO[o.mode]||"")),
+    h("div",{class:"card"},h("h2",null,"2. Персонажи ("+o.chars.length+" из 8)"),o.chars.map((c,i)=>h("div",{class:"char"},h("div",{class:"row"},h("input",{type:"color",value:c.color,oninput:e=>{c.color=e.target.value;save()}}),h("input",{value:c.name,maxLength:14,placeholder:"Имя",oninput:e=>{c.name=e.target.value;save()}}),
+        o.chars.length>2?h("button",{class:"btn sm bad",style:"flex:none",onclick:()=>{o.chars.splice(i,1);if(o.winner===i)o.winner=-1;else if(o.winner>i)o.winner--;save();render()}},"✕"):null),
+      h("div",{class:"row"},sel([[0.75,"Кроха"],[1,"Обычный"],[1.3,"Большой"]],c.size,v=>{c.size=+v;save()}),sel([["normal","Обычный"],["gold","Золото"],["stone","Камень"]],c.mat,v=>{c.mat=v;save()})))),
+      o.chars.length<8?h("button",{class:"btn sm",onclick:()=>{const i=o.chars.length;o.chars.push({color:B_COL[i%8],name:B_NM[i%8],size:1,mat:"normal"});save();render()}},"＋ Добавить персонажа"):null,h("div",{class:"sp"}),h("div",{class:"sp"}),
+      F("Кто победит",sel([[-1,"Случайно"]].concat(o.chars.map((c,i)=>[i,(i+1)+". "+(c.name||"без имени")])),o.winner,v=>{o.winner=+v;save()}))),
+    h("div",{class:"card"},h("h2",null,"3. Настройки"),h("div",{class:"row"},F("Язык надписей",sel([["en","Английский"],["ru","Русский"],["kk","Қазақша"]],o.lang,v=>{o.lang=v;save()})),F("Музыка",sel([["bouncy","Весёлая"],["edm","Энергичная (EDM)"],["funk","Фанк"],["none","Без музыки"]],o.music,v=>{o.music=v;save()}))),
+      h("div",{class:"row"},F("Темп",sel([[0.85,"Быстро"],[1,"Обычно"],[1.2,"Медленно"]],o.pace,v=>{o.pace=+v;save()})),F("Размер",sel(["1080x1920","720x1280"],o.size,v=>{o.size=v;save()}))),
+      B.loop.includes(o.mode)?tog("Петля: конец переходит в начало (люди пересматривают)",o.loop,v=>{o.loop=v;save()}):h("p",{class:"sm mut"},"Петля: в этом режиме нет (свой финал)."),
+      h("div",{class:"row"},F("Надпись в начале, строка 1",h("input",{value:o.t1,oninput:e=>{o.t1=e.target.value;save()}})),F("Строка 2",h("input",{value:o.t2,oninput:e=>{o.t2=e.target.value;save()}}))),
+      h("div",{class:"row",style:"align-items:flex-end"},F("Сюжет №",h("input",{type:"number",value:o.seed,onchange:e=>{o.seed=+e.target.value||7;save()}})),h("div",{style:"margin-bottom:10px"},h("button",{class:"btn",style:"width:100%",onclick:()=>{o.seed=Math.floor(Math.random()*99999)+1;save();render()}},"Другой сюжет")))),
+    h("div",{class:"card"},h("h2",null,"4. Просмотр и съёмка"),h("p",{class:"sm mut"},"«Просмотр» играет ролик прямо на телефоне в 3D-студии (без звука). «Снять ролик» делает MP4 на сервере со звуком и проверкой кадров."),
+      h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>{if(cfg().chars.length<2){toast("Нужно хотя бы 2 персонажа");return}rep(live,h("iframe",{class:"live",src:"/engine/ballstudio/studio.html?w=540&h=960&preview=1#"+b64(cfg())}),h("div",{class:"btns"},h("button",{class:"btn sm",onclick:()=>rep(live)},"Закрыть просмотр")));live.scrollIntoView({behavior:"smooth",block:"center"})}},"Просмотр"),
+        h("button",{class:"btn pri",onclick:()=>{rep(live);startJob("balls3d","render",{cfg:cfg(),size:o.size,music:o.music},box);box.scrollIntoView({behavior:"smooth",block:"center"})}},"Снять ролик"))),live,box);
+  resume("balls3d","render",box)};
+
+/* ---------- вкладка: 3D Игры ---------- */
+TABS.games3d=function(m){const o=st("games",{sec:"g100",blk:0,num:1,mode:0,fmt:"9x16",res:"1080p",fps:"30",seed:1,game:"",format:"",lang:"ru",pmode:"countries",region:"",count:12,duration:45,names:"",quality:"fast",voice:"none",batch:1,gseed:1,lcat:-1,lnum:0,lopts:{},ltext:"",ltitle:"",lstyle:"3d_toon",lvoice:"none",lk:1});
+  const body=h("div"),box=h("div");const sec=(id,t)=>h("button",{class:o.sec===id?"on":"",onclick:()=>{o.sec=id;save();render()}},t);
+  const common=()=>[h("div",{class:"row"},F("Формат",sel([["9x16","9:16 Shorts"],["16x9","16:9"]],o.fmt,v=>{o.fmt=v;save()})),F("Качество",sel((META.lib&&META.lib.res)||["1080p"],o.res,v=>{o.res=v;save()}))),h("div",{class:"row"},F("Кадров/с",sel(["30","60"],o.fps,v=>{o.fps=v;save()})),F("Вариант №",h("input",{type:"number",min:1,value:o.seed,onchange:e=>{o.seed=+e.target.value||1;save()}})))];
+  const shoot=(action,params)=>{startJob("games3d",action,params,box);box.scrollIntoView({behavior:"smooth",block:"center"})};
+  if(o.sec==="g100"){const G=META.g100;if(!G){add(body,h("p",{class:"err"},"Раздел не загрузился на сервере."))}else{
+    const gs=G.games.filter(g=>g.block===o.blk);const cur=G.games.find(g=>g.num===o.num&&g.ready);
+    add(body,h("p",{class:"sm mut"},"Готово и проверено: "+G.summary.ready+" игр, "+G.summary.modes_ready+" режимов из "+G.summary.modes+". У остальных кнопки съёмки нет: они в работе."),
+      h("div",{class:"chips"},G.blocks.map((b,i)=>h("button",{class:"chip"+(o.blk===i?" on":""),onclick:()=>{o.blk=i;save();render()}},b))),
+      cur?h("div",{class:"card"},h("h2",null,cur.num+". "+cur.name),h("p",{class:"sm mut"},cur.desc),F("Режим",sel(cur.modes.map((x,i)=>[i,(i+1)+". "+x]),o.mode,v=>{o.mode=+v;save()})),common(),
+        h("button",{class:"btn pri",style:"width:100%",onclick:()=>shoot("g100",{num:cur.num,mode:o.mode,fmt:o.fmt,res:o.res,fps:o.fps,seed:o.seed})},"Снять ролик")):null,
+      gs.map(g=>h("button",{class:"item"+(g.num===o.num&&g.ready?" on":""),disabled:!g.ready,onclick:()=>{o.num=g.num;o.mode=0;save();render()}},h("div",{class:"t"},g.num+". "+g.name,h("span",{class:"badge "+(g.ready?"ok":"")},g.ready?"готово · 10 режимов":"в работе")),h("div",{class:"d"},g.ready?g.desc:"Режимы: "+g.modes.join(" · ")))))}}
+  else if(o.sec==="games"){const GS=META.games||[];if(!GS.length){add(body,h("p",{class:"err"},"Игры не загрузились на сервере."))}else{
+    const g=GS.find(x=>x.id===o.game)||GS[0];o.game=g.id;if(!g.formats.find(f=>f[0]===o.format))o.format=g.formats.length?g.formats[0][0]:"";
+    const P=()=>({game:g.id,format:o.format,lang:o.lang,pmode:o.pmode,region:o.region,count:o.count,duration:o.duration,names:o.names,seed:o.gseed});
+    add(body,h("div",{class:"card"},F("Игра ("+GS.length+")",sel(GS.map(x=>[x.id,x.name_ru]),g.id,v=>{o.game=v;const n=GS.find(x=>x.id===v);o.duration=Math.round(n.duration||45);save();render()})),h("p",{class:"sm mut"},g.desc_ru),
+        g.formats.length?F("Формат ролика",sel(g.formats.map(f=>[f[0],f[1]]),o.format,v=>{o.format=v;const fc=(g.formats.find(f=>f[0]===v)||[])[2]||{};if(fc.count)o.count=fc.count;if(fc.participant_mode)o.pmode=fc.participant_mode;if(fc.duration)o.duration=fc.duration;save();render()})):null,
+        h("div",{class:"row"},F("Участники",sel([["countries","Страны (флаги)"],["names","Имена"],["colors","Цвета"]],o.pmode,v=>{o.pmode=v;save()})),F("Регион",sel([["","Весь мир"],["cis","СНГ"],["europe","Европа"],["asia","Азия"],["americas","Америка"],["africa","Африка"]],o.region,v=>{o.region=v;save()}))),
+        h("div",{class:"row"},F("Сколько участников",h("input",{type:"number",min:2,max:64,value:o.count,onchange:e=>{o.count=+e.target.value||12;save()}})),F("Длина, с",h("input",{type:"number",min:10,max:180,value:o.duration,onchange:e=>{o.duration=+e.target.value||45;save()}}))),
+        F("Свои участники (через запятую; страны — кодами KZ, US…)",h("textarea",{style:"min-height:70px",value:o.names,oninput:e=>{o.names=e.target.value;save()}})),
+        h("div",{class:"row"},F("Язык",sel([["ru","Русский"],["en","English"],["kk","Қазақша"]],o.lang,v=>{o.lang=v;save()})),F("Качество",sel([["best","Full HD (лучшее)"],["fast","Full HD быстрее"],["draft","Черновик 540×960"]],o.quality,v=>{o.quality=v;save()}))),
+        F("Голос",sel([["none","Без голоса (субтитры, звуки, музыка)"],["google","Google AI Studio (нужен ключ)"],["elevenlabs","ElevenLabs (нужен ключ)"]],o.voice,v=>{o.voice=v;save()})),
+        h("div",{class:"row"},F("Сюжет №",h("input",{type:"number",min:1,value:o.gseed,onchange:e=>{o.gseed=+e.target.value||1;save()}})),F("Пакет роликов",sel([1,2,3,5,10],o.batch,v=>{o.batch=+v;save()}))),
+        h("div",{class:"btns"},h("button",{class:"btn",onclick:()=>shoot("preview",P())},"Превью (6 кадров)"),h("button",{class:"btn pri",onclick:()=>shoot("video",Object.assign(P(),{quality:o.quality,voice:o.voice,batch:o.batch}))},o.batch>1?"Снять пакет: "+o.batch:"Снять ролик"))))}}
+  else{const L=META.lib;if(!L){add(body,h("p",{class:"err"},"Библиотека не загрузилась на сервере."))}else{
+    const its=L.items.filter(c=>o.lcat<0||c.cat===o.lcat);const cur=L.items.find(c=>c.num===o.lnum&&c.kind!=="soon");
+    const jump=c=>{const g=(META.games||[]).find(x=>x.name_ru.toLowerCase().startsWith(c.game.toLowerCase().slice(0,6)));o.sec="games";if(g)o.game=g.id;save();render()};
+    let form=null;if(cur&&cur.kind==="sim"){const os=L.opts[cur.sim]||[];form=h("div",{class:"card"},h("h2",null,cur.num+". "+cur.name),h("p",{class:"sm mut"},cur.desc+" "+cur.mech),os.map(([k,nm,dv,lo,hi])=>F(nm+" ("+lo+"–"+hi+")",h("input",{type:"number",min:lo,max:hi,value:(o.lopts[cur.sim+k]??dv),onchange:e=>{o.lopts[cur.sim+k]=+e.target.value;save()}}))),common(),
+        h("button",{class:"btn pri",style:"width:100%",onclick:()=>{const op={};os.forEach(([k,nm,dv])=>op[k]=o.lopts[cur.sim+k]??dv);shoot("lib",{num:cur.num,fmt:o.fmt,res:o.res,fps:o.fps,seed:o.seed,opts:op})}},"Снять ролик"))}
+    else if(cur&&cur.kind==="story"){const ta=h("textarea",{value:o.ltext,placeholder:"Нажмите «Следующий текст» или напишите свой",oninput:e=>{o.ltext=e.target.value;save()}});
+      form=h("div",{class:"card"},h("h2",null,cur.num+". "+cur.name),h("p",{class:"sm mut"},cur.desc+" "+cur.mech),h("button",{class:"btn sm",onclick:async()=>{try{const r=await api("/api/job",{tab:"games3d",action:"libtext",params:{num:cur.num,k:o.lk}});o.lk++;o.ltext=r.result.script.text||"";o.ltitle=r.result.script.title||"";save();render()}catch(e){toast(e.message)}}},"Следующий текст"),h("div",{class:"sp"}),h("div",{class:"sp"}),
+        F("Заголовок",h("input",{value:o.ltitle,oninput:e=>{o.ltitle=e.target.value;save()}})),F("Текст",ta),F("Стиль 3D ("+L.styles3d.length+")",sel(L.styles3d.map(s=>[s.id,s.name]),o.lstyle,v=>{o.lstyle=v;save()})),
+        F("Голос",sel([["none","Без голоса: субтитры + музыка"],["google","Google AI Studio (нужен ключ)"],["eleven","ElevenLabs (нужен ключ)"]],o.lvoice,v=>{o.lvoice=v;save()})),common(),
+        h("button",{class:"btn pri",style:"width:100%",onclick:()=>{if(!o.ltext.trim()){toast("Текст пустой: нажмите «Следующий текст»");return}shoot("lib",{num:cur.num,fmt:o.fmt,res:o.res,fps:o.fps,seed:o.seed,text:o.ltext,title:o.ltitle,style:o.lstyle,voice:o.lvoice})}},"Снять 3D-историю"))}
+    add(body,h("p",{class:"sm mut"},"100 концепций 3D-видео. Снимаются те, что помечены «Готово»; остальные в разработке."),
+      h("div",{class:"chips"},h("button",{class:"chip"+(o.lcat<0?" on":""),onclick:()=>{o.lcat=-1;save();render()}},"Все"),L.cats.map((c,i)=>h("button",{class:"chip"+(o.lcat===i?" on":""),onclick:()=>{o.lcat=i;save();render()}},c))),form,
+      h("div",null,its.map(c=>h("button",{class:"item"+(c.num===o.lnum?" on":""),disabled:c.kind==="soon",onclick:()=>{if(c.kind==="game"){jump(c);return}o.lnum=c.num;o.ltext="";o.ltitle="";o.lk=1;save();render();window.scrollTo(0,0)}},h("div",{class:"t"},c.num+". "+c.name,h("span",{class:"badge "+(c.kind==="soon"?"":"ok")},L.status[c.kind])),h("div",{class:"d"},c.desc)))))}}
+  rep(m,h("div",{class:"seg"},sec("g100","100 игр"),sec("games","NBS GAMES 3D"),sec("lib","Библиотека 100")),box,body);
+  for(const a of ["g100","video","lib"])if((store.get("active",{}))["games3d:"+a]&&JOBS[(store.get("active",{}))["games3d:"+a]]&&["queued","running"].includes(JOBS[(store.get("active",{}))["games3d:"+a]].state))resume("games3d",a,box)};
+
+/* ---------- вкладка: Мир животных ---------- */
+TABS.animals=function(m){const o=st("animals",{topic:"",text:"",size:"1080x1920",fps:"30",cfg:null,sum:null,img:null,issues:[]});const box=h("div"),pbox=h("div");
+  function planView(){if(!o.sum)return null;return h("div",{class:"card"},h("h2",null,"Сценарий: "+(o.sum.title||"без названия")),o.img?h("img",{src:o.img,style:"width:100%;border-radius:10px;margin-bottom:8px",onclick:()=>window.open(o.img,"_blank")}):null,
+    (o.sum.scenes||[]).map(s=>h("p",{class:"sm"},h("b",{style:"color:var(--gold)"},s.n+". "+s.title+" "),s.text)),o.issues&&o.issues.length?h("p",{class:"sm mut"},"Автопроверка нашла и исправила: "+o.issues.join("; ")):h("p",{class:"sm okc"},"Автопроверка: дефектов нет."))}
+  rep(m,h("div",{class:"card"},h("h2",null,"1. Тема"),h("p",{class:"sm mut"},"Вертикальные ролики про эволюцию животных: предки, размеры, шкала времени. Готовые шаблоны без ключей: волк, кошка, лошадь, тираннозавр, тринаксодон. Для другой темы вставьте свой текст: каждый абзац станет сценой."),
+      F("Тема",h("input",{value:o.topic,placeholder:"Например: Эволюция волка",oninput:e=>{o.topic=e.target.value;save()}})),F("Свой текст (необязательно)",h("textarea",{style:"min-height:110px",value:o.text,placeholder:"Можно оставить пустым: программа возьмёт шаблон по теме",oninput:e=>{o.text=e.target.value;save()}})),
+      h("button",{class:"btn",style:"width:100%",onclick:()=>{if(!o.topic.trim()&&!o.text.trim()){toast("Напишите тему");return}startJob("animals","plan",{topic:o.topic,text:o.text},pbox,r=>{o.cfg=r.cfg;o.sum=r.summary;o.img=r.image;o.issues=r.issues||[];save();render()})}},"Создать сценарий и раскадровку")),pbox,planView(),
+    o.cfg?h("div",{class:"card"},h("h2",null,"2. Съёмка"),h("div",{class:"row"},F("Размер",sel(["540x960","720x1280","1080x1920"],o.size,v=>{o.size=v;save()})),F("Кадров/с",sel(["24","30","60"],o.fps,v=>{o.fps=v;save()}))),
+      h("p",{class:"sm mut"},"На телефоне ролик снимается с субтитрами и музыкой. Озвучка голосом для этой вкладки появится на следующем этапе."),
+      h("button",{class:"btn pri",style:"width:100%",onclick:()=>{startJob("animals","render",{cfg:o.cfg,size:o.size,fps:o.fps},box);box.scrollIntoView({behavior:"smooth",block:"center"})}},"Снять ролик")):null,box);
+  resume("animals","render",box)};
+
+/* ---------- запуск ---------- */
+async function boot(){try{META=await api("/api/meta");if(!META.locked){try{const js=await api("/api/jobs");js.forEach(j=>JOBS[j.id]=j);poll(true)}catch(e){}}
+    const hsh=location.hash.slice(1);if(hsh.startsWith("tab/"))go("tab",hsh.slice(4));else go(["jobs","files","keys"].includes(hsh)?hsh:"home")}
+  catch(e){rep($("#main"),h("div",{class:"card"},h("b",{class:"err"},"Не удалось подключиться"),h("p",{class:"sm"},e.message),h("button",{class:"btn",onclick:boot},"Повторить")))}}
+boot();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
