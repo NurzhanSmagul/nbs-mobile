@@ -289,6 +289,7 @@ class Job:
         self.result, self.error, self.stop = None, "", False
         self.created, self.started, self.finished = time.time(), 0, 0
         self.title = ""
+        self.trial = False                # пробный ролик с сайта nbs-try: ждёт, пока у покупателей нет заданий
 
     def progress(self, k, txt=""):
         try:
@@ -307,9 +308,26 @@ class Job:
         pos = 0
         if self.state == "queued":
             with JLOCK:
-                pos = QUEUE.index(self) + 1 if self in QUEUE else 0
+                pos = queue_pos(self)
         return {"id": self.id, "tab": self.tab, "action": self.action, "title": self.title, "state": self.state, "prog": round(self.prog, 3), "text": self.text,
                 "pos": pos, "result": self.result, "error": self.error, "created": self.created, "secs": int((self.finished or time.time()) - (self.started or time.time()))}
+
+
+def next_job():
+    """Сначала задания покупателей (по порядку), пробные — только когда покупателей в очереди нет. Вызывать под JLOCK."""
+    for i, j in enumerate(QUEUE):
+        if not j.trial:
+            return QUEUE.pop(i)
+    return QUEUE.pop(0)
+
+
+def queue_pos(job):
+    """Место в очереди с учётом приоритета: перед пробным роликом стоят все покупатели и пробные, пришедшие раньше."""
+    if job not in QUEUE:
+        return 0
+    if job.trial:
+        return sum(1 for j in QUEUE if not j.trial) + [j for j in QUEUE if j.trial].index(job) + 1
+    return [j for j in QUEUE if not j.trial].index(job) + 1
 
 
 class Stopped(Exception):
@@ -321,7 +339,7 @@ def worker():
         with JLOCK:
             while not QUEUE:
                 JLOCK.wait()
-            job = QUEUE.pop(0)
+            job = next_job()
         if job.stop:
             job.state, job.text, job.finished = "stopped", "остановлено", time.time()
             continue
@@ -1089,10 +1107,11 @@ def trial_job():
         if len(same_ip) >= TRIAL_PER_IP:
             abort(403, "used_ip")
         with JLOCK:
-            if sum(1 for j in QUEUE if j.tab == "trend" and j.title.startswith("Пробный")) >= TRIAL_QUEUE_MAX:
+            if sum(1 for j in QUEUE if j.trial) >= TRIAL_QUEUE_MAX:
                 abort(503, "busy")
             job = Job(uid, "trend", "render", {"niche": n["id"], "nums": [num], "res": "1080p", "fps": 30, "music": "phonk", "sfx": True, "seed": 1}, {})
             job.title = "Пробный ролик"
+            job.trial = True
             JOBS[job.id] = job
             QUEUE.append(job)
             JLOCK.notify()
