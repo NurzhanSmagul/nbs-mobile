@@ -806,10 +806,27 @@ def meta():
 
 
 # ------------------------------------------------------------------ HTTP
+# Пробный сайт живёт на отдельном адресе (статичный сайт) и обращается сюда — разрешаем ему эти запросы (CORS).
+CORS_PATHS = ("/api/trial/", "/api/job/", "/trial/", "/f/")
+
+
+@app.after_request
+def _cors(resp):
+    if request.path.startswith(CORS_PATHS):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "X-NBS-User, Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        resp.headers["Access-Control-Max-Age"] = "86400"
+    return resp
+
+
 @app.errorhandler(400)
 @app.errorhandler(401)
 @app.errorhandler(404)
 @app.errorhandler(413)
+@app.errorhandler(403)
+@app.errorhandler(429)
+@app.errorhandler(503)
 def _err(e):
     return jsonify({"error": getattr(e, "description", str(e))}), getattr(e, "code", 500)
 
@@ -954,6 +971,161 @@ def engine_files(rel):
     return send_from_directory(str(ROOT), rel, conditional=True, max_age=86400)
 
 
+# ------------------------------------------------------------------ ПРОБНЫЙ РЕЖИМ: /try — один бесплатный ролик «Тренд ниши»
+# Без кода доступа. Лимит: 1 ролик на устройство и не больше TRIAL_PER_IP роликов в сутки с одного IP
+# (у мобильных операторов один IP на много абонентов, поэтому не 1). Неудачный ролик лимит не тратит.
+TRIAL_FILE = DATA / "trial.json"
+TRIAL_PER_IP = int(os.environ.get("NBS_TRIAL_PER_IP") or 3)
+TRIAL_QUEUE_MAX = int(os.environ.get("NBS_TRIAL_QUEUE") or 6)
+TRIAL_CONTACT = os.environ.get("NBS_CONTACT") or "https://t.me/ntrade111"
+TLOCK = threading.Lock()
+THUMBS = DATA / "_thumbs"
+
+
+def trial_load():
+    try:
+        return json.loads(TRIAL_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"uids": {}, "prev": {}}
+
+
+def trial_save(d):
+    tmp = TRIAL_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(TRIAL_FILE)
+
+
+def client_ip():
+    xff = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    return xff or request.remote_addr or "?"
+
+
+def trial_niche():
+    return next((n for n in TREND if n.get("engine") == "stick_parable"), None)
+
+
+def _trial_refresh(d):
+    """Обновляет записи по состоянию заданий; неудачные/потерянные снимает (лимит возвращается)."""
+    now = time.time()
+    for uid, r in list(d["uids"].items()):
+        if r.get("video"):
+            continue
+        j = JOBS.get(r.get("job"))
+        if j is None:
+            if now - r.get("t", 0) > 1800:          # сервер перезапускался во время съёмки
+                d["uids"].pop(uid)
+            continue
+        if j.state == "done" and j.result and j.result.get("videos"):
+            r["video"] = j.result["videos"][0]
+        elif j.state in ("error", "stopped"):
+            d["uids"].pop(uid)
+    return d
+
+
+@app.get("/try")
+def trial_page():
+    r = send_from_directory(str(HERE / "static"), "try.html")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
+@app.get("/api/trial/meta")
+def trial_meta():
+    n = trial_niche()
+    if not n:
+        abort(404, "тренд-ниша не найдена")
+    return jsonify({"contact": TRIAL_CONTACT, "niche": {"id": n["id"], "name": n.get("name", ""), "about": n.get("about", ""), "why": n.get("why", []),
+                    "hashtags": n.get("hashtags", ""),
+                    "scripts": [{k: s.get(k) for k in ("n", "cat", "label", "title", "hook", "pain", "drop", "win")} for s in n["scripts"]]}})
+
+
+@app.get("/api/trial/state")
+def trial_state():
+    uid = uid_of()
+    with TLOCK:
+        d = _trial_refresh(trial_load())
+        trial_save(d)
+        r = d["uids"].get(uid)
+    if not r:
+        return jsonify({"used": False})
+    j = JOBS.get(r.get("job"))
+    return jsonify({"used": True, "n": r.get("n"), "video": r.get("video"), "job": j.pub() if j and not r.get("video") else None})
+
+
+@app.post("/api/trial/job")
+def trial_job():
+    uid = uid_of()
+    ip = client_ip()
+    b = request.get_json(force=True, silent=True) or {}
+    n = trial_niche()
+    if not n:
+        abort(404, "тренд-ниша не найдена")
+    try:
+        num = int(b.get("n"))
+    except Exception:
+        abort(400, "выберите сценарий")
+    if not any(s["n"] == num for s in n["scripts"]):
+        abort(400, "сценарий не найден")
+    now = time.time()
+    day = time.strftime("%Y%m%d")
+    with TLOCK:
+        d = _trial_refresh(trial_load())
+        if b.get("action") == "preview":
+            k = "%s|%s" % (day, ip)
+            d["prev"] = {kk: v for kk, v in d.get("prev", {}).items() if kk.startswith(day)}
+            if d["prev"].get(k, 0) >= 40:
+                abort(429, "limit_preview")
+            d["prev"][k] = d["prev"].get(k, 0) + 1
+            trial_save(d)
+            job = Job(uid, "trend", "preview", {"niche": n["id"], "n": num, "seed": 1}, {})
+            job.title = "Пробный режим · предпросмотр"
+            try:
+                return jsonify({"result": h_trend_preview(job)})
+            except Exception as e:
+                abort(400, str(e)[:200])
+        if uid in d["uids"]:
+            abort(403, "used")
+        same_ip = [r for r in d["uids"].values() if r.get("ip") == ip and now - r.get("t", 0) < 86400]
+        if len(same_ip) >= TRIAL_PER_IP:
+            abort(403, "used_ip")
+        with JLOCK:
+            if sum(1 for j in QUEUE if j.tab == "trend" and j.title.startswith("Пробный")) >= TRIAL_QUEUE_MAX:
+                abort(503, "busy")
+            job = Job(uid, "trend", "render", {"niche": n["id"], "nums": [num], "res": "1080p", "fps": 30, "music": "phonk", "sfx": True, "seed": 1}, {})
+            job.title = "Пробный ролик"
+            JOBS[job.id] = job
+            QUEUE.append(job)
+            JLOCK.notify()
+        d["uids"][uid] = {"ip": ip, "t": now, "job": job.id, "n": num}
+        trial_save(d)
+    log("пробный ролик: №%d, устройство %s…, IP %s" % (num, uid[:6], ip))
+    return jsonify(job.pub())
+
+
+@app.get("/trial/thumb/<int:num>/<ab>.jpg")
+def trial_thumb(num, ab):
+    """Обложки сценариев: рисуются движком при первом запросе и кэшируются (a — «боль», b — финал)."""
+    if ab not in ("a", "b"):
+        abort(404)
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    f = THUMBS / ("%03d%s.jpg" % (num, ab))
+    if not f.exists():
+        n = trial_niche()
+        s = next((x for x in (n or {}).get("scripts", []) if x["n"] == num), None)
+        if not s or "SP" not in ENG:
+            abort(404)
+        try:
+            from io import BytesIO
+            from PIL import Image
+            ims = ENG["SP"].preview(dict(s.get("render", {}), label=s.get("label", "")), (7.6, 27.8), width=270, seed=1)
+            for k, bts in zip(("a", "b"), ims):
+                Image.open(BytesIO(bts)).convert("RGB").save(str(THUMBS / ("%03d%s.jpg" % (num, k))), quality=80, optimize=True)
+        except Exception as e:
+            log("обложка %d: %s" % (num, e))
+            abort(404)
+    return send_from_directory(str(THUMBS), f.name, max_age=7 * 86400)
+
+
 @app.get("/logo.png")
 def logo():
     return send_from_directory(str(ROOT), "emblem.png", max_age=86400)
@@ -979,9 +1151,30 @@ def healthz():
     return Response("ok", mimetype="text/plain")
 
 
+def warm_thumbs():
+    """Заранее рисует обложки 100 сценариев пробной страницы (около 15 секунд, один раз — дальше из кэша)."""
+    try:
+        n = trial_niche()
+        if not n or "SP" not in ENG:
+            return
+        from io import BytesIO
+        from PIL import Image
+        THUMBS.mkdir(parents=True, exist_ok=True)
+        for s in n["scripts"]:
+            if (THUMBS / ("%03db.jpg" % s["n"])).exists():
+                continue
+            ims = ENG["SP"].preview(dict(s.get("render", {}), label=s.get("label", "")), (7.6, 27.8), width=270, seed=1)
+            for k, bts in zip(("a", "b"), ims):
+                Image.open(BytesIO(bts)).convert("RGB").save(str(THUMBS / ("%03d%s.jpg" % (s["n"], k))), quality=80, optimize=True)
+            time.sleep(0.05)
+    except Exception as e:
+        log("обложки: %s" % e)
+
+
 def start_workers():
     for _ in range(WORKERS):
         threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=warm_thumbs, daemon=True).start()
 
 
 start_workers()
