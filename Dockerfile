@@ -6,11 +6,14 @@ WORKDIR /app
 COPY mobile/requirements.txt /app/mobile/requirements.txt
 RUN pip install --no-cache-dir -r mobile/requirements.txt && python -m playwright install --with-deps chromium
 COPY . /app
-# большие папки лежат в репозитории архивами (GitHub через сайт принимает до 100 файлов за раз) — распаковываем при сборке
+# большие папки лежат в репозитории архивами (сайт GitHub принимает до 100 файлов за раз и рассыпает папки) — распаковываем при сборке
 RUN set -e; \
+    for z in games3d.zip toon_previews.zip lib3d_previews.zip; do \
+      if [ -f "$z" ]; then python -m zipfile -e "$z" . && rm "$z"; fi; \
+    done; \
     if [ -f games3d/assets/flags.zip ]; then python -m zipfile -e games3d/assets/flags.zip games3d/assets/ && rm games3d/assets/flags.zip; fi; \
-    if [ -f toon_previews.zip ]; then python -m zipfile -e toon_previews.zip . && rm toon_previews.zip; fi; \
-    if [ -f lib3d_previews.zip ]; then python -m zipfile -e lib3d_previews.zip . && rm lib3d_previews.zip; fi; \
-    ls games3d/assets/flags | wc -l; mkdir -p /data
+    test -f games3d/run_job.py && test -d games3d/assets/flags && test -f mobile/server.py; \
+    echo "flags: $(ls games3d/assets/flags | wc -l), toon_previews: $(ls toon_previews | wc -l)"; \
+    mkdir -p /data
 EXPOSE 8080
 CMD ["python", "mobile/server.py"]
