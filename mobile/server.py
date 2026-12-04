@@ -29,6 +29,61 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(str(ROOT))
 
+
+# ------------------------------------------------------------------ ресурсы контейнера
+# На хостинге os.cpu_count() показывает ВСЕ ядра физического сервера (десятки), а памяти у тарифа 2 ГБ.
+# Движки, FFmpeg и numpy по умолчанию запускают по процессу/потоку на ядро — и память кончается.
+# Поэтому берём реальные лимиты контейнера (cgroup) и ограничиваем всё до запуска движков.
+def _read(p):
+    try:
+        return Path(p).read_text().strip()
+    except Exception:
+        return ""
+
+
+def container_mem_mb():
+    for p in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        v = _read(p)
+        if v.isdigit() and int(v) < (1 << 50):
+            return int(v) // (1 << 20)
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // (1 << 20)
+    except Exception:
+        return 2048
+
+
+def container_cpus():
+    v = _read("/sys/fs/cgroup/cpu.max").split()
+    if len(v) == 2 and v[0].isdigit():
+        return max(1, -(-int(v[0]) // int(v[1])))
+    q, per = _read("/sys/fs/cgroup/cpu/cpu.cfs_quota_us"), _read("/sys/fs/cgroup/cpu/cpu.cfs_period_us")
+    if q.lstrip("-").isdigit() and int(q) > 0 and per.isdigit():
+        return max(1, -(-int(q) // int(per)))
+    try:
+        return max(1, len(os.sched_getaffinity(0)))
+    except Exception:
+        return max(1, os.cpu_count() or 1)
+
+
+MEM_MB = int(os.environ.get("NBS_MEM_MB") or container_mem_mb())
+CPUS = min(container_cpus(), 8)
+# FFmpeg, x264, графика Chrome (SwiftShader) и numpy считают ядра через привязку процесса к ядрам;
+# дочерние процессы её наследуют. Привязываем сервер к числу ядер тарифа (не меньше 2), и все движки
+# видят столько же ядер, а не все ядра физической машины.
+try:
+    _aff = sorted(os.sched_getaffinity(0))
+    _want = max(2, CPUS)
+    if len(_aff) > _want:
+        os.sched_setaffinity(0, set(_aff[:_want]))
+except Exception:
+    pass
+# процесс движка 3D Игр в 1080p занимает ~730 МБ (замер), запас ~600 МБ на сервер, браузер и FFmpeg
+GAME_WORKERS = int(os.environ.get("NBS_GAME_WORKERS") or max(1, min(CPUS, (MEM_MB - 600) // 800)))
+_T = str(max(1, min(CPUS, 4)))
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OPENCV_FOR_THREADS_NUM"):
+    os.environ.setdefault(_k, _T)
+os.environ.setdefault("NBS_FF_THREADS", _T)       # читает обёртка mobile/ffmpeg (см. Dockerfile)
+
 from flask import Flask, jsonify, request, send_from_directory, abort, Response  # noqa: E402
 
 VERSION = "1.0.0"
@@ -554,7 +609,7 @@ def h_games_video(job):
                     c[k] = fc[k]
         name = "%s_%s_%s_%d.mp4" % (g["id"], c.get("format") or "video", c["lang"], c["seed"])
         pre = ("ролик %d из %d: " % (i + 1, count)) if count > 1 else ""
-        data = _game_run(job, "video", g["id"], c, {"out": str(root / name), "W": W, "H": H, "ssaa": ss, "voice": voice, "music": music}, pre)
+        data = _game_run(job, "video", g["id"], c, {"out": str(root / name), "W": W, "H": H, "ssaa": ss, "workers": GAME_WORKERS, "voice": voice, "music": music}, pre)
         if data.get("stopped"):
             break
         probs = data.get("problems") or []
@@ -934,6 +989,7 @@ start_workers()
 if __name__ == "__main__":
     port = int(os.environ.get("PORT") or 8080)
     log("NBS PREMIUM Mobile %s · движки %s · порт %d · данные %s" % (VERSION, PC_VERSION, port, DATA))
+    log("ресурсы: память %d МБ, ядер %d, процессов 3D Игр %d, потоков %s" % (MEM_MB, CPUS, GAME_WORKERS, _T))
     try:
         from waitress import serve
         serve(app, host="0.0.0.0", port=port, threads=16)
