@@ -1,0 +1,16 @@
+# Render.com: New → Blueprint → выбрать этот репозиторий
+services:
+  - type: web
+    name: nbs-premium-mobile
+    runtime: docker
+    plan: standard          # нужно минимум 2 ГБ памяти; на бесплатном тарифе ролики не снимутся
+    healthCheckPath: /healthz
+    envVars:
+      - key: NBS_CODES      # коды доступа покупателей через запятую; пусто = вход без кода
+        sync: false
+      - key: NBS_KEEP_DAYS
+        value: "3"
+    disk:
+      name: nbs-data
+      mountPath: /data
+      sizeGB: 20

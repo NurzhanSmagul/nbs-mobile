@@ -1,0 +1,13 @@
+# pydantic 2 is required: with old pydantic 1.x the anthropic and openai libraries fail to import
+pydantic>=2.9
+anthropic
+openai
+edge-tts>=7.2.7
+pillow
+cryptography
+youtube-transcript-api
+certifi
+yt-dlp
+numpy
+playwright
+opencv-python-headless
